@@ -5,60 +5,91 @@
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vorblick"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b4da2">
+<meta name="theme-color" id="tf" content="#ffffff">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
 <style>
-:root{color-scheme:light dark;--blau:#0b4da2;--rot:#c4122f;--gelb:#ffcb05;--fl:light-dark(#fff,#13233a);--tx:light-dark(#10203a,#f2f6fc);--ls:light-dark(#53627a,#a9b8cf);--li:light-dark(#d5dce6,#2c4163)}
+@font-face{font-family:Onest;src:url(schrift.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--akz:#1554f0;--rot:#d9122c;--gelb:#ffc91f;--dunkel:#0d1117;--fl:#fff;--tx:#0d1117;--ls:#5b6675;--li:#e9edf3;--rand:#0d111714;--schatten:0 10px 30px #0d111733}
+:root[data-modus=nacht]{color-scheme:dark;--akz:#2f6bf2;--rot:#d9122c;--fl:#14181f;--tx:#f1f4f8;--ls:#9aa5b5;--li:#262d38;--rand:#ffffff1a;--schatten:0 0 0 1px #ffffff1a,0 10px 30px #000a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:#0b4da2;color:var(--tx);font:16px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif}
-p,h1,h2,h3{margin:0}button,select{font:inherit;color:inherit}
-button{min-height:48px;border:0;border-radius:12px;padding:0 16px;font-weight:600;background:var(--li);cursor:pointer;touch-action:manipulation}
-button.b{background:var(--blau);color:#fff}:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}[hidden]{display:none!important}
+body{background:var(--li);color:var(--tx);font:16px/1.4 Onest,-apple-system,"Segoe UI",sans-serif}
+p,h1,h2,h3{margin:0}button{font:inherit;color:inherit;min-height:48px;border:0;border-radius:18px;padding:0 18px;font-weight:650;background:var(--li);cursor:pointer;touch-action:manipulation;transition:transform .12s}
+button:active{transform:scale(.96)}button.b{background:var(--akz);color:#fff}:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}[hidden]{display:none!important}
+.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 #karte{position:fixed;inset:0}
-#app{position:fixed;inset:0;max-width:620px;margin:auto;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 34px);display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#app{position:fixed;inset:0;max-width:620px;margin:auto;padding:0 12px calc(env(safe-area-inset-bottom) + 30px);display:flex;flex-direction:column;gap:10px;pointer-events:none}
 #app>*{pointer-events:auto}
-#ban{background:var(--blau);color:#fff;border:2px solid;border-radius:16px;padding:13px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 14px #0005}
-#ban.ctl{background:var(--rot)}#ban.haz{background:var(--gelb);color:#14161a}
-#ban div{flex:1}#ban h1{font-size:21px;line-height:1.15}#ban p{font-size:15px}#ban svg{width:42px;height:42px;flex:none}#weit{font-size:28px;font-weight:800;white-space:nowrap}
-#seite{display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none!important}#seite button{pointer-events:auto;box-shadow:0 2px 8px #0004}
+body::before{content:"";position:fixed;z-index:0;inset:0 0 auto;height:calc(env(safe-area-inset-top) + 26px);background:linear-gradient(#000a,#0000);pointer-events:none}
+
+/* Kopf: ruhig als Leiste, bei einer Warnung groß bis an den Rand */
+#ban{margin-top:calc(env(safe-area-inset-top) + 8px);background:var(--fl);border-radius:26px;padding:12px 18px 12px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;box-shadow:var(--schatten);transition:background .2s,border-radius .2s}
+#bi{width:46px;height:46px;border-radius:16px;background:var(--li);display:grid;place-items:center}#bi svg{width:28px;height:28px}
+#ban h1{font-size:19px;line-height:1.2;font-weight:700}#ban p{font-size:15px;color:var(--ls);line-height:1.3}
+#weit{font-size:21px;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}#blim,#bahn{display:none}
+#ban.an{margin:0 -12px;padding:calc(env(safe-area-inset-top) + 16px) 20px 20px;border-radius:0 0 34px 34px;grid-template:"i t t" "w w l" "s s s"/auto minmax(0,1fr) auto;gap:6px 14px;background:var(--rot);color:#fff}
+#ban.an #bi{background:#fff;color:var(--rot);grid-area:i}#ban.an>div{grid-area:t}#ban.an h1{font-size:25px}#ban.an p{color:inherit;font-size:16px}
+#ban.an #weit{grid-area:w;font-size:clamp(60px,19vw,86px);line-height:1;font-weight:800;letter-spacing:-.04em}
+#ban.an #blim:not(:empty){grid-area:l;display:grid;width:82px;height:82px;font-size:31px;border-width:9px;box-shadow:0 0 0 4px #fff;margin:4px}
+#ban.an #bahn{grid-area:s;display:block;height:8px;border-radius:4px;background:#ffffff4d;overflow:hidden;margin-top:6px}#bahn b{display:block;height:100%;background:currentColor;border-radius:4px;transition:width 1s linear}
+#ban.haz{background:var(--gelb);color:var(--dunkel)}#ban.haz #bi{background:var(--dunkel);color:var(--gelb)}#ban.haz #bahn{background:#0003}
+.schild{width:58px;height:58px;border-radius:50%;border:7px solid var(--rot);background:#fff;color:#0d1117;font-size:21px;font-weight:800;letter-spacing:-.03em;display:grid;place-items:center;flex:none;line-height:1}.schild.x{border-color:#8b95a3}
+
+#ban[hidden]+#seite{margin-top:calc(env(safe-area-inset-top) + 12px)}
+#seite{display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none!important}#seite>*{pointer-events:auto;background:var(--fl);box-shadow:var(--schatten)}
+#leiste{border-radius:22px;display:flex;flex-direction:column;overflow:hidden}#leiste button{background:none;border-radius:0;width:54px;height:54px;padding:0;display:grid;place-items:center}#leiste button+button{border-top:1px solid var(--rand)}
+#leiste button[aria-pressed=false]{color:var(--ls)}#zumir{width:54px;height:54px;padding:0;display:grid;place-items:center;border-radius:20px;background:var(--akz)!important;color:#fff}
 #luft{flex:1;pointer-events:none!important}
-.k{background:var(--fl);border-radius:16px;padding:13px;box-shadow:0 4px 14px #0004;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.k p{flex:1 1 120px;font-weight:600}
-#tempo{min-width:92px;text-align:right;color:var(--ls)}#kmh{display:block;font-size:50px;line-height:.95;font-weight:800;color:var(--tx);font-variant-numeric:tabular-nums}#kmh.zu{color:light-dark(#c4122f,#ff8091)}
-#lim{width:62px;height:62px;border-radius:50%;border:7px solid var(--rot);background:#fff;color:#111;font-size:22px;font-weight:800;display:grid;place-items:center;flex:none}#lim.x{border-color:#8b93a0}
-.g{flex:1}
-dialog{border:0;padding:20px;background:var(--fl);color:var(--tx);border-radius:20px;width:min(560px,calc(100% - 20px));max-height:88%;overflow:auto}dialog::backdrop{background:#000a}
-dialog h2{font-size:27px;line-height:1.15;margin-bottom:12px}dialog h3{font-size:20px;margin:20px 0 6px}dialog p{margin:10px 0}
-dialog label{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:50px;border-bottom:1px solid var(--li);font-size:17px}label small{display:block;color:var(--ls);font-size:14px}
-input[type=checkbox]{width:26px;height:26px;accent-color:var(--blau);flex:none}select{height:44px;border-radius:10px;border:1px solid var(--li);background:var(--fl);padding:0 8px;font-size:16px;flex:none}label>span{padding:6px 0}
-#arten{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin:14px 0}#arten button{background:var(--gelb);color:#14161a;padding:12px 4px 10px;display:grid;justify-items:center;gap:6px;font-size:14px;line-height:1.15}#arten .ctl{background:var(--rot);color:#fff}#arten svg{width:34px;height:34px}
-.zu{width:100%}a{color:light-dark(#0b4da2,#7db4ff)}
-.nadel{width:46px;height:56px;cursor:pointer}.auto{width:54px;height:54px}
-.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{z-index:0;bottom:env(safe-area-inset-bottom)!important}.maplibregl-ctrl-attrib{font-size:11px}
+.k{background:var(--fl);border-radius:28px;padding:14px;box-shadow:var(--schatten);display:flex;gap:12px;align-items:center}
+#info,#frage{padding:14px 18px;border-radius:22px}.k p{flex:1;font-weight:600}
+#ruhe{flex-direction:column;align-items:stretch;padding:20px 16px 16px;gap:14px}#ruhe h2{font-size:27px;line-height:1.1;font-weight:750;letter-spacing:-.02em;padding:0 4px}#ruhe p{font-weight:400;color:var(--ls);padding:0 4px;margin-top:4px}
+.reihe{display:flex;gap:10px}.reihe>*{flex:1}.reihe .q{flex:none;width:58px;padding:0;display:grid;place-items:center}
+#start{min-height:64px;font-size:19px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px}#test2,.q{min-height:54px}
+#uhr{position:relative;width:138px;height:126px;flex:none}#uhr svg{position:absolute;inset:0;width:138px;height:138px;fill:none;stroke-width:9;stroke-linecap:round}#uhr path:first-child{stroke:var(--li)}#bogen{stroke:var(--akz);transition:stroke-dashoffset .9s linear,stroke .2s}
+#uhr.schnell #bogen{stroke:var(--rot)}#tempo{position:absolute;inset:34px 0 auto;text-align:center;color:var(--ls);font-size:14px;line-height:1.1}#kmh{display:block;font-size:46px;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--tx);font-variant-numeric:tabular-nums}
+.schnell #kmh{color:var(--rot)}[data-modus=nacht] .schnell #kmh{color:#ff6b7c}
+#fahrt .r{flex:1;display:flex;flex-direction:column;gap:10px}#melde{min-height:60px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px}
+
+#fahrt button{padding:0 10px}@media(max-width:379px){#melde svg{display:none}}
+dialog{border:0;padding:12px 20px calc(env(safe-area-inset-bottom) + 20px);background:var(--fl);color:var(--tx);border-radius:32px 32px 0 0;width:min(620px,100%);max-width:none;margin:auto auto 0;max-height:90%;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#000a}
+dialog[open]{animation:auf .25s ease-out}@keyframes auf{from{transform:translateY(40px);opacity:0}}
+dialog::before{content:"";display:block;width:42px;height:5px;border-radius:3px;background:var(--li);margin:0 auto 16px}
+dialog h2{font-size:29px;line-height:1.1;letter-spacing:-.02em;margin-bottom:14px}dialog h3{font-size:19px;margin:26px 0 8px}dialog p{margin:10px 0}
+dialog label.z{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:56px;border-bottom:1px solid var(--rand);font-size:17px}small{display:block;color:var(--ls);font-size:14px;font-weight:400}
+label.z .i{width:26px;height:26px;margin-right:12px}label.z>span{display:flex;align-items:center;padding:6px 0}
+fieldset{border:0;margin:0 0 6px;padding:0}legend{padding:0;font-size:19px;font-weight:700;margin:20px 0 10px}
+.seg{display:flex;background:var(--li);border-radius:18px;padding:4px}.seg label{flex:1;position:relative;display:grid;place-items:center;min-height:48px;font-weight:600;border-radius:14px;gap:2px;padding:6px 4px;font-size:15px;cursor:pointer}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.seg label:has(:checked){background:var(--akz);color:#fff}.seg label:has(:focus-visible){outline:3px solid var(--gelb)}
+input[type=checkbox]{appearance:none;width:54px;height:32px;border-radius:16px;background:#8b95a3;margin:0;flex:none;position:relative;cursor:pointer;transition:background .15s}input[type=checkbox]::before{content:"";position:absolute;inset:3px auto 3px 3px;width:26px;border-radius:50%;background:#fff;transition:transform .15s}input[type=checkbox]:checked{background:var(--akz)}input[type=checkbox]:checked::before{transform:translateX(22px)}
+#arten{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin:14px 0}#arten button{background:var(--gelb);color:var(--dunkel);padding:16px 4px 12px;display:grid;justify-items:center;gap:8px;font-size:14px;line-height:1.15;border-radius:24px}#arten .ctl{background:var(--rot);color:#fff}#arten svg{width:36px;height:36px}
+.zu{width:100%;min-height:56px;margin-top:12px}a{color:inherit}#d3 img{width:84px;height:84px;border-radius:22px;display:block;margin-bottom:18px}
+.nadel{width:46px;height:56px;cursor:pointer}.nadel .f{fill:var(--rot)}.nadel.haz .f{fill:var(--gelb)}.nadel path:last-child{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.nadel.haz path:last-child{stroke:var(--dunkel)}.auto{width:58px;height:58px}
+.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{z-index:0;bottom:env(safe-area-inset-bottom)!important}.maplibregl-ctrl-attrib{font-size:11px;color:#222}
 </style></head><body>
 <div id="karte"></div>
 <div id="app">
-<div id="ban" role="status"><span id="bi" hidden></span><div><h1 id="bt">Bereit</h1><p id="bs">Tippe auf «Fahrt starten»</p></div><span id="weit"></span></div>
-<div id="seite"><button class="b" id="ton">Ansage aus</button><button class="b" id="sat">Karte</button><button class="b" id="drei">Von oben</button><button class="b" id="zumir" hidden style="background:var(--rot)">Zu mir</button></div>
+<div id="ban" role="status" hidden><span id="bi"></span><div><h1 id="bt"></h1><p id="bs"></p></div><span id="weit"></span><span id="blim" class="schild"></span><i id="bahn"><b></b></i></div>
+<div id="seite"><div id="leiste"><button id="ton"></button><button id="sat"></button><button id="drei"></button><button id="modus"></button></div><button id="zumir" hidden aria-label="Zu mir"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M12 5a7 7 0 1 0 .01 0zM12 10a2 2 0 1 0 .01 0z"/></svg></button></div>
 <div id="luft"></div>
-<div class="k" id="info" hidden><p></p></div>
+<div class="k" id="info" role="status" hidden><p></p></div>
 <div class="k" id="frage" hidden><p></p><button class="b" id="ja">Ja</button><button id="weg">Weg</button></div>
-<div class="k"><div class="k" id="fahrt" hidden style="padding:0;box-shadow:none;width:100%;flex-wrap:nowrap"><div id="tempo"><span id="kmh">0</span><span id="ein">km/h</span></div><div id="lim">?</div><button class="b g" id="melde">Melden</button></div>
-<button class="b g" id="start">Fahrt starten</button><button id="opt">Einstellungen</button></div>
+<div class="k" id="ruhe"><div><h2>Bereit zur Fahrt</h2><p>Tempolimit, Gefahren und Blitzer auf deiner Strecke</p></div><button class="b" id="start"><svg class="i" viewBox="0 0 24 24" style="fill:currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>Fahrt starten</button><div class="reihe"><button id="test2">Testfahrt</button><button class="q" data-opt aria-label="Einstellungen"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 1 0 .01 0zM8 14.5a2.5 2.5 0 1 0 .01 0z"/></svg></button></div></div>
+<div class="k" id="fahrt" hidden><div id="uhr"><svg viewBox="0 0 138 138" aria-hidden="true"><path pathLength="100" d="M29.4 108.6A56 56 0 1 1 108.6 108.6"/><path id="bogen" pathLength="100" stroke-dasharray="100 200" stroke-dashoffset="100" d="M29.4 108.6A56 56 0 1 1 108.6 108.6"/></svg><div id="tempo"><span id="kmh">0</span><span id="ein">km/h</span></div></div>
+<div class="r"><div class="reihe"><div id="lim" class="schild" style="flex:none">?</div><button class="b" id="melde"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Melden</button></div><div class="reihe"><button id="ende">Beenden</button><button class="q" data-opt aria-label="Einstellungen"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 1 0 .01 0zM8 14.5a2.5 2.5 0 1 0 .01 0z"/></svg></button></div></div></div>
 </div>
-<dialog id="d1"><h2>Was siehst du?</h2><p>Melde nur im Stand oder lass den Beifahrer tippen.</p><div id="arten"></div><button class="zu">Abbrechen</button></dialog>
-<dialog id="d2"><h2>Einstellungen</h2>
-<button class="b zu" id="test" type="button">Testfahrt ohne Auto</button>
-<label for="stimme"><span>Stimme<small>Beim Wechseln hörst du eine Probe</small></span><select id="stimme"><option value="sophie">Sophie</option><option value="lena">Lena</option><option value="mia">Mia</option></select></label>
-<label for="ab"><span>Warnen ab</span><select id="ab"><option value="0">Automatisch</option><option value="300">300 m</option><option value="500">500 m</option><option value="800">800 m</option></select></label>
-<label for="unsicher"><span>Unsichere Meldungen zeigen</span><input id="unsicher" type="checkbox"></label>
-<h3>Wovor warnen?</h3><div id="filter"></div>
+<dialog id="d1" aria-label="Melden"><h2>Was siehst du?</h2><p>Melde nur im Stand oder lass den Beifahrer tippen.</p><div id="arten"></div><button class="zu">Abbrechen</button></dialog>
+<dialog id="d2" aria-label="Einstellungen"><h2>Einstellungen</h2>
+<fieldset><legend>Aussehen</legend><div class="seg"><label><input type="radio" name="modus" id="m1" value="tag">Tag</label><label><input type="radio" name="modus" id="m2" value="nacht">Nacht</label><label><input type="radio" name="modus" id="m3" value="auto">Automatisch</label></div><small style="margin-top:8px">Automatisch wechselt bei Sonnenuntergang und Sonnenaufgang an deinem Standort.</small></fieldset>
+<fieldset><legend>Stimme</legend><div class="seg"><label><input type="radio" name="stimme" id="s1" value="sophie">Sophie</label><label><input type="radio" name="stimme" id="s2" value="lena">Lena</label><label><input type="radio" name="stimme" id="s3" value="mia">Mia</label></div></fieldset>
+<fieldset><legend>Warnen ab</legend><div class="seg"><label><input type="radio" name="ab" id="a0" value="0">Auto</label><label><input type="radio" name="ab" id="a3" value="300">300 m</label><label><input type="radio" name="ab" id="a5" value="500">500 m</label><label><input type="radio" name="ab" id="a8" value="800">800 m</label></div></fieldset>
+<h3>Wovor warnen?</h3><div id="filter"></div><label class="z" for="unsicher"><span>Unsichere Meldungen zeigen</span><input id="unsicher" type="checkbox"></label>
 <h3>Rechtliches</h3><p class="recht"></p><p id="server"></p>
-<p>Tempolimits, Straßen und feste Blitzer: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, Karte: OpenFreeMap. Luftbilder: Bayerische Vermessungsverwaltung; Europäische Union, enthält Copernicus Sentinel-2 Daten, verarbeitet durch das BKG. Alle Angaben ohne Gewähr, es gelten die Schilder.</p>
+<p>Tempolimits, Straßen und feste Blitzer: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, Karte: OpenFreeMap. Luftbilder: Bayerische Vermessungsverwaltung; Europäische Union, enthält Copernicus Sentinel-2 Daten, verarbeitet durch das BKG. Schrift: Onest (OFL). Alle Angaben ohne Gewähr, es gelten die Schilder.</p>
 <p>Standort: Er bleibt auf deinem Handy. Kartendienste und GitHub erfahren beim Laden nur, welcher Kartenausschnitt gebraucht wird, und deine IP-Adresse.</p>
 <button class="b zu">Fertig</button></dialog>
-<dialog id="d3"><h2>Willkommen bei Vorblick</h2><p class="recht"></p><p><b>Lass Vorblick beim Fahren offen.</b> Bei gesperrtem Bildschirm oder in einer anderen App kommen keine Warnungen.</p><p id="heim">Tipp: In Safari auf «Teilen» und dann «Zum Home-Bildschirm» tippen, dann öffnet sich Vorblick wie eine App.</p><button class="b zu">Verstanden</button></dialog>
+<dialog id="d3" aria-label="Willkommen"><img src="icon.png" alt=""><h2>Willkommen bei Vorblick</h2><p class="recht"></p><p><b>Lass Vorblick beim Fahren offen.</b> Bei gesperrtem Bildschirm oder in einer anderen App kommen keine Warnungen.</p><p id="heim">Tipp: In Safari auf «Teilen» und dann «Zum Home-Bildschirm» tippen, dann öffnet sich Vorblick wie eine App.</p><button class="b zu">Verstanden</button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous"></script>
 <script>
 // Server für gemeinsame Meldungen (Supabase, schema.sql). Leer = Meldungen bleiben auf diesem Handy.
@@ -166,7 +197,7 @@ const eye=(y,r)=>`M12 ${y}a${r} ${r} 0 1 0 .01 0z`;
 const PFAD={fest:'M4 8h3l2-3h6l2 3h3v11H4z'+eye(10,3),mobil:'M6 3h12v9H6zM12 12v3M12 15l-5 6M12 15l5 6'+eye(5.5,2),ampel:'M8 2h8v20H8z'+eye(4.5,1.5)+eye(10.5,1.5)+eye(16.5,1.5),strecke:'M4 21V4M20 21V4M4 5l6 3-6 3M20 5l-6 3 6 3M8 17h8',unfall:'M12 3l10 18H2zM12 9v6M12 17.8v.4',stau:'M6 9l1.5-5h9L18 9v5H6zM4 18h16M4 21.5h16M8.5 11.5h.5M15 11.5h.5',panne:'M2 16v-4l4-1 3-4h7l3 4 3 1v4zM7 14.5a2.2 2.2 0 1 0 .01 0zM17 14.5a2.2 2.2 0 1 0 .01 0z',glatt:'M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 3.5l3 3 3-3M9 20.5l3-3 3 3',wild:'M8 2v5l4 3 4-3V2M4 4l4 3M20 4l-4 3M9 10l1 8 2 3 2-3 1-8',bau:'M3 7h18v7H3zM7 14v7M17 14v7M6 14l4-7M13 14l4-7'};
 const bild=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${PFAD[t]}"/></svg>`;
 const lade=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},sichere=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let E={ton:true,stimme:'sophie',ab:0,unsicher:true,aus:[],sat:true,drei:true,ok:false,...lade('einst',{})};
+let E={modus:'auto',ton:true,stimme:'sophie',ab:0,unsicher:true,aus:[],sat:true,drei:true,ok:false,...lade('einst',{})};
 if(!CUT[E.stimme])E.stimme='sophie';
 
 // ---------- Ansage
@@ -212,26 +243,48 @@ async function meldeHier(typ){
  const p={id:zufall(),typ,...o,tempo:b&&L.limit>0?L.limit:undefined,ok:1,weg:0,zuletzt:Date.now(),eigen:true};
  try{if(online)p.id=await rpc('melden',{p_typ:typ,p_lat:o.lat,p_lng:o.lng,p_tempo:p.tempo?Math.round(p.tempo):null,p_geraet:geraet});liste.push(p);gesagt.set(p.id,Date.now());sichern();info(TYPEN[typ].name+' gemeldet')}catch{info('Das hat nicht geklappt. Bist du online?')}}
 
+// ---------- Tag und Nacht
+const ZEI={ton1:'M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9a4.2 4.2 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11',ton0:'M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16.5 9.5l5 5M21.5 9.5l-5 5',sat1:'M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20',sat0:'M12 3a9 9 0 1 0 .01 0zM3.5 9.5h17M3.5 14.5h17M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18',drei1:'M4 5h16v14H4zM4 12h16M12 5v14',drei0:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',tag:'M12 7.5a4.5 4.5 0 1 0 .01 0zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19',nacht:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z',auto:'M12 3a9 9 0 1 0 .01 0zM12 3v18M12 7.5h6.5M12 12h8.5M12 16.5h6.5'};
+const zeichen=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ZEI[k]}"/></svg>`;
+// Sonnenhöhe in Grad, auf etwa ein Grad genau
+function sonne(d,lat,lng){const g=Math.PI/180,n=d/864e5-10957.5,m=(357.528+.9856003*n)*g,l=(280.46+.9856474*n+1.915*Math.sin(m)+.02*Math.sin(2*m))*g,e=23.439*g,ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),de=Math.asin(Math.sin(e)*Math.sin(l)),h=(280.46061837+360.98564736629*n+lng)*g-ra;return Math.asin(Math.sin(lat*g)*Math.sin(de)+Math.cos(lat*g)*Math.cos(de)*Math.cos(h))/g}
+let nacht=null;
+function modusSetzen(){const o=L.pos??(p=>({lat:p[1],lng:p[0]}))(lade('ort',[10.62,47.88])),neu=E.modus=='auto'?sonne(Date.now(),o.lat,o.lng)<-2:E.modus=='nacht';
+ $('modus').innerHTML=zeichen(E.modus);$('modus').setAttribute('aria-label','Aussehen: '+{tag:'Tag',nacht:'Nacht',auto:'Automatisch'}[E.modus]);document.querySelectorAll('[name=modus]').forEach(r=>r.checked=r.value==E.modus);
+ if(neu===nacht)return;nacht=neu;document.documentElement.dataset.modus=nacht?'nacht':'tag';$('tf').content=nacht?'#14181f':'#ffffff';kartenFarben()}
+setInterval(modusSetzen,60000);
+
 // ---------- Karte
 let karte=null,auto=null,folgen=true,bereit=false;const nadeln=new Map(),vorher=new Map();
 function karteStart(){
  if(!window.maplibregl)return info('Die Karte konnte nicht geladen werden. Bist du online?');
  try{karte=new maplibregl.Map({container:'karte',style:'https://tiles.openfreemap.org/styles/liberty',center:lade('ort',[10.62,47.88]),zoom:13,maxPitch:70,attributionControl:{compact:true},dragRotate:true})}catch{return info('Dieses Handy kann die Karte nicht anzeigen.')}
  karte.on('style.load',()=>{
-  const ls=karte.getStyle().layers,erste=ls.find(l=>l.type=='line')?.id;for(const l of ls)vorher.set(l.id,[l.type,l.layout?.visibility??'visible']);
+  const ls=karte.getStyle().layers,erste=ls.find(l=>l.type=='line')?.id;vorher.clear();urFarben.clear();for(const l of ls){vorher.set(l.id,[l.type,l.layout?.visibility??'visible',l['source-layer']??'']);for(const f of FARBEN[l.type]??[])urFarben.set(l.id+'|'+f,l.paint?.[f])}
   karte.addSource('sen',{type:'raster',tileSize:256,maxzoom:14,attribution:'Europäische Union, enthält Copernicus Sentinel-2 Daten, verarbeitet durch das BKG',tiles:['https://sgx.geodatenzentrum.de/wms_sen2europe?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=rgb&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg']});
   karte.addSource('bay',{type:'raster',tileSize:256,maxzoom:19,minzoom:11,bounds:[8.95,47.25,13.9,50.6],attribution:'© Bayerische Vermessungsverwaltung',tiles:[1,2,3,4].map(n=>`https://wmtsod${n}.bayernwolke.de/wmts/by_dop/smerc/{z}/{x}/{y}`)});
   karte.addLayer({id:'sen',type:'raster',source:'sen',layout:{visibility:'none'}},erste);karte.addLayer({id:'bay',type:'raster',source:'bay',layout:{visibility:'none'}},erste);
   bereit=true;kartenArt();setTimeout(()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'),6000)});
  karte.on('dragstart',e=>{if(e.originalEvent){folgen=false;$('zumir').hidden=!L.faehrt}});
- const el=document.createElement('div');el.className='auto';el.innerHTML='<svg viewBox="-27 -27 54 54"><path d="M0-22 17 17 0 8-17 17z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M0-19 14 14 0 6-14 14z" fill="#0b4da2"/></svg>';
+ const el=document.createElement('div');el.className='auto';el.style.zIndex=2;el.innerHTML='<svg viewBox="-27 -27 54 54"><path d="M0-22 17 17 0 8-17 17z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M0-19 14 14 0 6-14 14z" fill="#1554f0"/></svg>';
  auto=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'});}
-function kartenArt(){$('sat').textContent=E.sat?'Karte':'Satellit';$('drei').textContent=E.drei?'Von oben':'3D';if(!bereit)return;
+const FARBEN={background:['background-color'],fill:['fill-color','fill-opacity'],'fill-extrusion':['fill-extrusion-color'],line:['line-color'],symbol:['text-color','text-halo-color','icon-opacity'],raster:['raster-brightness-max','raster-saturation']},urFarben=new Map();
+// Nachtkarte: dieselbe Karte, nur umgefärbt. Schrift auf Luftbildern ist immer hell.
+function kartenFarben(){if(!bereit)return;const hell=nacht||E.sat;
+ for(const[id,[typ,,q]]of vorher){const f={};
+  if(typ=='symbol'){if(hell&&!/shield/.test(id)){f['text-color']='#f1f4f8';f['text-halo-color']='#0d1117'}if(nacht)f['icon-opacity']=.75}
+  else if(nacht){if(typ=='background')f['background-color']='#161b23';else if(typ=='raster')f['raster-brightness-max']=.15;
+   else if(typ=='fill-extrusion')f['fill-extrusion-color']='#2c3544';
+   else if(typ=='fill'){f['fill-color']=q=='water'?'#0b2436':q=='building'?'#252d39':q=='transportation'?'#2a323f':/wood|grass|park/.test(id)?'#17251f':'#1a2029';f['fill-opacity']=q=='water'?1:.8}
+   else if(typ=='line')f['line-color']=q=='transportation'?(/casing/.test(id)?'#0b0e13':/rail/.test(id)?'#2b3340':/motorway|trunk|primary/.test(id)?'#5b6b86':'#3b4658'):/water/.test(q)?'#0f2f46':q=='boundary'?'#5f6a7c':'#2b3340'}
+  for(const k of FARBEN[typ]??[])karte.setPaintProperty(id,k,f[k]??urFarben.get(id+'|'+k)??null)}
+ for(const i of['sen','bay']){karte.setPaintProperty(i,'raster-brightness-max',nacht?.5:1);karte.setPaintProperty(i,'raster-saturation',nacht?-.35:0)}}
+function kartenArt(){const s=(i,k,n)=>{$(i).innerHTML=zeichen(k);$(i).setAttribute('aria-label',n)};s('sat',E.sat?'sat1':'sat0',E.sat?'Zur Straßenkarte':'Zum Satellitenbild');s('drei',E.drei?'drei1':'drei0',E.drei?'Von oben ansehen':'In 3D ansehen');if(!bereit)return;kartenFarben();
  for(const[id,[typ,v]]of vorher)karte.setLayoutProperty(id,'visibility',E.sat&&typ!='symbol'&&typ!='background'?'none':v);for(const i of['sen','bay'])karte.setLayoutProperty(i,'visibility',E.sat?'visible':'none')}
 function zeigeNadeln(){if(!karte)return;const da=new Set(L.punkte.map(p=>p.id));
  for(const[id,m]of nadeln)if(!da.has(id)){m.remove();nadeln.delete(id)}
- for(const p of L.punkte)if(!nadeln.has(p.id)){const b=TYPEN[p.typ].blitzer,el=document.createElement('div');el.className='nadel';el.title=TYPEN[p.typ].name;
-  el.innerHTML=`<svg viewBox="0 0 48 58"><path d="M15 41 24 57 33 41z" fill="#fff"/><circle cx="24" cy="24" r="23" fill="#fff"/><circle cx="24" cy="24" r="19.5" fill="${b?'#c4122f':'#ffcb05'}"/><path d="${PFAD[p.typ]}" transform="translate(12 12)" fill="none" stroke="${b?'#fff':'#14161a'}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+ for(const p of L.punkte)if(!nadeln.has(p.id)){const b=TYPEN[p.typ].blitzer,el=document.createElement('div');el.className='nadel'+(b?'':' haz');el.title=TYPEN[p.typ].name;
+  el.innerHTML=`<svg viewBox="0 0 48 58"><path d="M15 41 24 57 33 41z" fill="#fff"/><circle cx="24" cy="24" r="23" fill="#fff"/><circle class="f" cx="24" cy="24" r="19.5"/><path d="${PFAD[p.typ]}" transform="translate(12 12)"/></svg>`;
   nadeln.set(p.id,new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([p.lng,p.lat]).addTo(karte))}}
 
 // ---------- Fahrt
@@ -261,7 +314,7 @@ function ortung(pos,kmh,heading){
  if(land&&land!=L.land&&!test&&land!='DE')info(erlaubt(land)?(KLAR.includes(land)?`${wo(land)}: Blitzer-Hinweise in Navis gelten hier als erlaubt. Ohne Gewähr.`:`${wo(land)}: Die Regeln für Blitzer-Apps sind hier nicht eindeutig. Prüf sie vorher.`):`${wo(land)}: Blitzer-Warnungen sind hier verboten oder unklar und deshalb aus.`,10000);
  L={...L,pos,kurs,kmh,limit,land,punkte,w,frage};zeigeNadeln();
  if(auto){auto.setLngLat([pos.lng,pos.lat]).setRotation(kurs);if(!auto._map)auto.addTo(karte)}
- if(karte&&folgen)karte.easeTo({center:[pos.lng,pos.lat],bearing:kurs,pitch:E.drei?60:0,zoom:17.3-Math.min(kmh,160)/60,padding:{top:140,bottom:120,left:0,right:0},duration:1000,easing:t=>t});
+ if(karte&&folgen)karte.easeTo({center:[pos.lng,pos.lat],bearing:kurs,pitch:E.drei?60:0,zoom:17.3-Math.min(kmh,160)/60,padding:{top:w?.aktiv?230:120,bottom:130,left:0,right:0},duration:1000,easing:t=>t});
  if(jetzt%20<1)sichere('ort',[pos.lng,pos.lat]);zeige()}
 
 // Testfahrt: folgt einer echten Straße aus OpenStreetMap, der Blitzer darauf ist erfunden
@@ -282,27 +335,29 @@ async function testfahrt(){
 const weite=m=>m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.max(10,Math.round(m/10)*10)+' m',alter=z=>{const m=Math.round((Date.now()-z)/60000);return m<1?'gerade eben':m<60?`vor ${m} min`:m<2880?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} Tagen`};
 let infoUhr;function info(t,ms=4000){$('info').firstChild.textContent=t;$('info').hidden=false;clearTimeout(infoUhr);infoUhr=setTimeout(()=>$('info').hidden=true,ms)}
 function zeige(){const{w,faehrt}=L,an=!!w?.aktiv,b=w&&TYPEN[w.punkt.typ].blitzer;
- $('ban').className=an?(b?'ctl':'haz'):'';$('bi').hidden=!w;if(w&&$('bi').dataset.t!=w.punkt.typ){$('bi').innerHTML=bild(w.punkt.typ);$('bi').dataset.t=w.punkt.typ}
- $('bt').textContent=!faehrt?'Bereit':!L.pos?'Suche Standort':an?TYPEN[w.punkt.typ].name:'Freie Fahrt';
- $('bs').textContent=!faehrt?'Tippe auf «Fahrt starten»':!L.pos?'Das dauert im Freien nur kurz':w?(an?[b&&w.limit?(L.land=='GB'?Math.round(w.limit/MPH)+' mph':w.limit+' km/h')+' zulässig':'',w.punkt.id.startsWith('osm')?'fester Standort':w.punkt===testPunkt?'nur ein Test':`${alter(w.punkt.zuletzt)}, ${sicher(w.punkt,Date.now())} % sicher`].filter(Boolean).join(', '):'Als Nächstes: '+TYPEN[w.punkt.typ].name):!osmBei([L.pos]).length?(osmFehler?'Straßendaten gerade nicht erreichbar':'Lade Straßendaten'):!erlaubt(L.land)?L.land?`In ${wo(L.land)} sind Blitzer-Warnungen aus`:'Hier gibt es keine Blitzer-Daten':'Nichts gemeldet auf den nächsten 3 km';
- $('weit').textContent=w?weite(w.meter):'';$('fahrt').hidden=!faehrt;const mph=L.land=='GB',u=v=>Math.round(mph?v/MPH:v),ein=mph?' mph':' km/h';$('ein').textContent=ein;$('kmh').textContent=u(L.kmh);$('kmh').className=L.limit&&L.kmh>L.limit+2?'zu':'';
- $('lim').textContent=L.limit===undefined?'?':L.limit?u(L.limit):'–';$('lim').className=L.limit?'':'x';$('lim').setAttribute('aria-label',L.limit?'Tempolimit '+u(L.limit)+ein:L.limit===0?'Kein Tempolimit':'Tempolimit unbekannt');
- $('start').textContent=faehrt?'Fahrt beenden':'Fahrt starten';$('start').className=faehrt?'g':'b g';$('ton').textContent=E.ton?'Ansage aus':'Ansage an';
+ $('ban').hidden=!faehrt;$('ruhe').hidden=faehrt;$('ban').className=an?(b?'an ctl':'an haz'):'';const bt=w?w.punkt.typ:'frei';if($('bi').dataset.t!=bt){$('bi').innerHTML=w?bild(bt):'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';$('bi').dataset.t=bt}
+ $('bahn').firstChild.style.width=an?Math.min(100,100*w.meter/warnAbstand(L.kmh,+E.ab))+'%':'0'
+ $('bt').textContent=!L.pos?'Suche Standort':an?TYPEN[w.punkt.typ].name:'Freie Fahrt';
+ $('bs').textContent=!L.pos?'Das dauert im Freien nur kurz':w?(an?[b&&w.limit?(L.land=='GB'?Math.round(w.limit/MPH)+' mph':w.limit+' km/h')+' zulässig':'',w.punkt.id.startsWith('osm')?'fester Standort':w.punkt===testPunkt?'nur ein Test':`${alter(w.punkt.zuletzt)}, ${sicher(w.punkt,Date.now())} % sicher`].filter(Boolean).join(', '):'Als Nächstes: '+TYPEN[w.punkt.typ].name):!osmBei([L.pos]).length?(osmFehler?'Straßendaten gerade nicht erreichbar':'Lade Straßendaten'):!erlaubt(L.land)?L.land?`In ${wo(L.land)} sind Blitzer-Warnungen aus`:'Hier gibt es keine Blitzer-Daten':'Nichts gemeldet auf den nächsten 3 km';
+ $('weit').textContent=w?weite(w.meter):'';$('fahrt').hidden=!faehrt;const mph=L.land=='GB',u=v=>Math.round(mph?v/MPH:v),ein=mph?' mph':' km/h';$('ein').textContent=ein;$('kmh').textContent=u(L.kmh);const zu=L.limit&&L.kmh>L.limit+2;$('uhr').className=zu?'schnell':'';$('bogen').style.strokeDashoffset=100-Math.min(100,100*L.kmh/(L.limit?L.limit*1.35:180));$('blim').textContent=an&&b&&w.limit?u(w.limit):'';
+ $('lim').textContent=L.limit===undefined?'?':L.limit?u(L.limit):'–';$('lim').className=L.limit?'schild':'schild x';$('lim').setAttribute('aria-label',L.limit?'Tempolimit '+u(L.limit)+ein:L.limit===0?'Kein Tempolimit':'Tempolimit unbekannt');
+ $('ton').innerHTML=zeichen(E.ton?'ton1':'ton0');$('ton').setAttribute('aria-pressed',E.ton);$('ton').setAttribute('aria-label',E.ton?'Ansage ausschalten':'Ansage einschalten');
  $('frage').hidden=!L.frage;if(L.frage)$('frage').firstChild.textContent=TYPEN[L.frage.typ].name+' noch da?'}
 
 const stelle=e=>{E={...E,...e};sichere('einst',E);zeige()};
-$('start').onclick=()=>L.faehrt?fahrtStop():fahrtStart();$('test').onclick=()=>{$('d2').close();testfahrt()};
-$('ton').onclick=()=>{tonAn();stelle({ton:!E.ton});if(!E.ton)still();else sprich(['an'])};
-$('sat').onclick=()=>{stelle({sat:!E.sat});kartenArt()};$('drei').onclick=()=>{stelle({drei:!E.drei});kartenArt();if(!L.faehrt)karte?.easeTo({pitch:E.drei?60:0})};
+$('start').onclick=fahrtStart;$('ende').onclick=fahrtStop;$('test2').onclick=testfahrt;
+$('modus').onclick=()=>{const m={tag:'nacht',nacht:'auto',auto:'tag'}[E.modus];stelle({modus:m});modusSetzen();info({tag:'Tagmodus',nacht:'Nachtmodus',auto:`Automatisch, jetzt ${nacht?'Nacht':'Tag'}`}[m],2500)};
+$('ton').onclick=()=>{tonAn();stelle({ton:!E.ton});if(!E.ton)still();else sprich(['an']);info(E.ton?'Ansage ist an':'Ansage ist aus',2000)};
+$('sat').onclick=()=>{stelle({sat:!E.sat});kartenArt();info(E.sat?'Satellit':'Straßenkarte',2000)};$('drei').onclick=()=>{stelle({drei:!E.drei});kartenArt();info(E.drei?'3D-Ansicht':'Ansicht von oben',2000);if(!L.faehrt)karte?.easeTo({pitch:E.drei?60:0})};
 $('zumir').onclick=()=>{folgen=true;$('zumir').hidden=true};
 $('melde').onclick=()=>{$('arten').innerHTML=Object.keys(TYPEN).filter(t=>!TYPEN[t].blitzer||erlaubt(L.land)).map(t=>`<button data-t="${t}" class="${TYPEN[t].blitzer?'ctl':''}">${bild(t)}${TYPEN[t].name.replace('Abschnittsk','Abschnitts-<br>k')}</button>`).join('');$('d1').showModal()};
 $('arten').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t){$('d1').close();meldeHier(t)}};
 $('ja').onclick=()=>{const p=L.frage;L.frage=null;zeige();if(p)bewerten(p,true)};$('weg').onclick=()=>{const p=L.frage;L.frage=null;zeige();if(p)bewerten(p,false)};
-$('opt').onclick=()=>$('d2').showModal();document.querySelectorAll('dialog .zu:not(#test)').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('filter').innerHTML=Object.keys(TYPEN).map(t=>`<label for="f-${t}"><span>${TYPEN[t].name}</span><input type="checkbox" id="f-${t}" data-t="${t}"></label>`).join('');
-document.querySelectorAll('#filter input').forEach(i=>i.checked=!E.aus.includes(i.dataset.t));$('stimme').value=E.stimme;$('ab').value=E.ab;$('unsicher').checked=E.unsicher;
-$('d2').onchange=e=>{stelle({stimme:$('stimme').value,ab:+$('ab').value,unsicher:$('unsicher').checked,aus:[...document.querySelectorAll('#filter input')].filter(i=>!i.checked).map(i=>i.dataset.t)});if(e.target.id=='stimme'){tonAn();sprich(['fest3','z50'])}};
+document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{$('d2').showModal();$('d2').scrollTop=0});document.querySelectorAll('dialog .zu').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('filter').innerHTML=Object.keys(TYPEN).map(t=>`<label class="z" for="f-${t}"><span>${bild(t).replace('<svg','<svg class="i"')}${TYPEN[t].name}</span><input type="checkbox" id="f-${t}" data-t="${t}"></label>`).join('');
+document.querySelectorAll('#filter input').forEach(i=>i.checked=!E.aus.includes(i.dataset.t));const wahl=(n,v)=>v===undefined?document.querySelector(`[name=${n}]:checked`)?.value:document.querySelectorAll(`[name=${n}]`).forEach(r=>r.checked=r.value==v);wahl('stimme',E.stimme);wahl('ab',E.ab);$('unsicher').checked=E.unsicher;
+$('d2').onchange=e=>{stelle({modus:wahl('modus')??E.modus,stimme:wahl('stimme')??E.stimme,ab:+(wahl('ab')??0),unsicher:$('unsicher').checked,aus:[...document.querySelectorAll('#filter input')].filter(i=>!i.checked).map(i=>i.dataset.t)});modusSetzen();if(e.target.name=='stimme'){tonAn();sprich(['fest3','z50'])}};
 $('server').textContent=online?'Deine Meldungen sind für alle sichtbar, ohne deinen Namen.':'Testbetrieb: Deine Meldungen bleiben auf diesem Handy.';
 $('heim').hidden=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
-$('d3').onclose=()=>stelle({ok:true});karteStart();zeige();if(!E.ok)$('d3').showModal();
+$('d3').onclose=()=>stelle({ok:true});modusSetzen();kartenArt();karteStart();zeige();if(!E.ok)$('d3').showModal();
 </script></body></html>
