@@ -5,7 +5,7 @@ button,a.b{display:block;box-sizing:border-box;width:100%;padding:17px;margin:0 
 textarea{box-sizing:border-box;width:100%;height:220px;margin-top:14px;padding:14px;border:0;border-radius:18px;background:var(--k);color:var(--t);font:16px/1.4 ui-monospace,monospace}</style>
 <h1>Datenbank einrichten</h1><p>Kopiere den Text, öffne den SQL-Editor, füge ihn ein und tippe auf «Run».</p>
 <button id="k">Text kopieren</button><a class="b" href="https://supabase.com/dashboard/project/_/sql/new" target="_blank" rel="noopener">SQL-Editor öffnen</a>
-<p id="s" role="status"></p><textarea id="t" readonly aria-label="Text für den SQL-Editor">-- Vorblick: Datenbank für Meldungen. In Supabase unter &quot;SQL Editor&quot; einfügen und ausführen.
+<button id="v" style="background:var(--k);color:var(--t)">Verbindung testen</button><p id="s" role="status"></p><textarea id="t" readonly aria-label="Text für den SQL-Editor">-- Vorblick: Datenbank für Meldungen. In Supabase unter &quot;SQL Editor&quot; einfügen und ausführen.
 create table if not exists public.meldungen (
   id uuid primary key default gen_random_uuid(),
   typ text not null check (typ in (&#x27;fest&#x27;,&#x27;mobil&#x27;,&#x27;ampel&#x27;,&#x27;strecke&#x27;,&#x27;unfall&#x27;,&#x27;stau&#x27;,&#x27;panne&#x27;,&#x27;glatt&#x27;,&#x27;wild&#x27;,&#x27;bau&#x27;)),
@@ -71,4 +71,12 @@ end $$;
 revoke all on function public.melden, public.bewerten, public.meldungen_nahe from public;
 grant execute on function public.melden, public.bewerten, public.meldungen_nahe to anon, authenticated;
 </textarea>
-<script>k.onclick=async()=>{try{await navigator.clipboard.writeText(t.value);s.textContent='Kopiert. Jetzt den SQL-Editor öffnen und einfügen.'}catch{t.focus();t.select();s.textContent=document.execCommand('copy')?'Kopiert. Jetzt den SQL-Editor öffnen und einfügen.':'Der Text ist markiert. Tippe auf «Kopieren».'}}</script></html>
+<script>k.onclick=async()=>{try{await navigator.clipboard.writeText(t.value);s.textContent='Kopiert. Jetzt den SQL-Editor öffnen und einfügen.'}catch{t.focus();t.select();s.textContent=document.execCommand('copy')?'Kopiert. Jetzt den SQL-Editor öffnen und einfügen.':'Der Text ist markiert. Tippe auf «Kopieren».'}}
+// Test mit zwei erfundenen Geräten und einer Meldung mitten im Atlantik, die danach wieder gelöscht wird
+const U='https://ntoimyeodpdwaxfhkwbo.supabase.co/rest/v1/rpc/',K='sb_publishable_YQDHi5IxTe4qdfuyue7xZw_CXN9P2-O';
+const f=async(n,b)=>{const r=await fetch(U+n,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(b)}),x=await r.text();if(!r.ok)throw Error(r.status+' '+x.slice(0,200));return x?JSON.parse(x):null};
+v.onclick=async()=>{s.textContent='Teste …';const a=crypto.randomUUID(),b=crypto.randomUUID(),da=async i=>(await f('meldungen_nahe',{p_lat:40,p_lng:-30})).find(m=>m.id==i);try{
+const i=await f('melden',{p_typ:'mobil',p_lat:40,p_lng:-30,p_tempo:50,p_geraet:a});if(!await da(i))throw Error('Meldung nicht gefunden');
+await f('bewerten',{p_id:i,p_da:false,p_geraet:b});if((await da(i))?.weg!=1)throw Error('Bewertung zählt nicht');
+await f('bewerten',{p_id:i,p_da:false,p_geraet:a});if(await da(i))throw Error('Löschen klappt nicht');
+s.textContent='Alles in Ordnung: Melden, Sehen, Bewerten und Löschen funktionieren.'}catch(e){s.textContent='Fehler: '+e.message}}</script></html>

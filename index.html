@@ -104,13 +104,13 @@ input[type=checkbox]{appearance:none;width:54px;height:32px;border-radius:16px;b
 <h3>Wovor warnen?</h3><div id="filter"></div><label class="z" for="unsicher"><span>Unsichere Meldungen zeigen</span><input id="unsicher" type="checkbox"></label>
 <h3>Rechtliches</h3><p class="recht"></p><p id="server"></p>
 <p>Tempolimits, Straßen und feste Blitzer: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, Karte: OpenFreeMap. Route: OSRM, betrieben vom FOSSGIS e. V. Adresssuche: Photon von komoot, ersatzweise Nominatim. Ortsliste: GeoNames (CC BY 4.0). Fehler in der Karte? <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Hier melden</a>. Luftbilder: Bayerische Vermessungsverwaltung; Europäische Union, enthält Copernicus Sentinel-2 Daten, verarbeitet durch das BKG. Schrift: Onest (OFL). Alle Angaben ohne Gewähr, es gelten die Schilder.</p>
-<p>Standort: Er bleibt auf deinem Handy. Kartendienste und GitHub erfahren beim Laden nur, welcher Kartenausschnitt gebraucht wird, und deine IP-Adresse. Wenn du eine Route planst, gehen dein Suchtext sowie Start und Ziel an die genannten Such- und Routendienste.</p>
+<p>Standort: Deine Fahrten werden nicht gespeichert. Um Meldungen in der Nähe zu laden, schickt die App höchstens jede Minute oder alle 5 km eine auf etwa 1 km gerundete Position an die Datenbank (Supabase). Wenn du etwas meldest, werden der genaue Ort, die Uhrzeit und eine zufällige Gerätekennung gespeichert. Kartendienste und GitHub erfahren beim Laden nur, welcher Kartenausschnitt gebraucht wird, und deine IP-Adresse. Wenn du eine Route planst, gehen dein Suchtext sowie Start und Ziel an die genannten Such- und Routendienste.</p>
 <button class="b zu">Fertig</button></dialog>
 <dialog id="d3" aria-label="Willkommen"><img src="icon.png" alt=""><h2>Willkommen bei Vorblick</h2><p class="recht"></p><p><b>Lass Vorblick beim Fahren offen.</b> Bei gesperrtem Bildschirm oder in einer anderen App kommen keine Warnungen.</p><p id="heim">Tipp: In Safari auf «Teilen» und dann «Zum Home-Bildschirm» tippen, dann öffnet sich Vorblick wie eine App.</p><button class="b zu">Verstanden</button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous"></script>
 <script>
 // Server für gemeinsame Meldungen (Supabase, schema.sql). Leer = Meldungen bleiben auf diesem Handy.
-const SERVER_URL='',SERVER_KEY='';
+const SERVER_URL='https://ntoimyeodpdwaxfhkwbo.supabase.co',SERVER_KEY='sb_publishable_YQDHi5IxTe4qdfuyue7xZw_CXN9P2-O';// öffentlicher Schlüssel, darf im Browser stehen
 // Länder ohne Blitzer-Warnungen: dort verboten oder sehr wahrscheinlich verboten (Stand Dezember 2026, siehe daten/laender.txt)
 const AUS=['CH','LI','FR','MC','SI','CY','NO'],KLAR=['AT','BE','FI','LU','NL','PT','RS','ES','CZ','GB'],MPH=1.609344;
 const DATEN='DE AT BE LU NL DK SE FI IS IE GB ES PT AD IT SM VA GI MT PL CZ SK HU HR BA RS ME XK MK AL GR BG RO MD EE LV LT'.split(' ');
@@ -253,17 +253,17 @@ const osmBei=os=>[...new Set(os.map(kkey))].map(k=>kacheln.get(k)).filter(Boolea
 // ---------- Meldungen
 const zufall=()=>crypto.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
 const geraet=lade('geraet',null)||zufall();sichere('geraet',geraet);const online=!!(SERVER_URL&&SERVER_KEY);
-let liste=online?[]:lade('meldungen',[]),holZeit=0,holOrt=null,testPunkt=null;
+let liste=online?[]:lade('meldungen',[]),holZeit=0,holOrt=null,testPunkt=null;const eigene=new Set(),teilen=()=>online&&!test;// Testfahrten senden nie etwas an andere
 const rpc=async(f,b)=>{const r=await fetch(`${SERVER_URL}/rest/v1/rpc/${f}`,{method:'POST',headers:{apikey:SERVER_KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw r.status;const t=await r.text();return t?JSON.parse(t):null};
 const meldungen=()=>[...liste.filter(p=>gueltig(p,Date.now())),...(testPunkt?[testPunkt]:[])];
 const sichern=()=>{if(!online)sichere('meldungen',liste.filter(p=>gueltig(p,Date.now())))};
-async function holeMeldungen(o){if(!online||Date.now()-holZeit<60000&&holOrt&&abstand(holOrt,o)<5000)return;holZeit=Date.now();holOrt=o;try{liste=(await rpc('meldungen_nahe',{p_lat:+o.lat.toFixed(2),p_lng:+o.lng.toFixed(2)})).map(z=>({...z,tempo:z.tempo??undefined,zuletzt:Date.parse(z.zuletzt)}))}catch{}}
-async function bewerten(p,da){if(p===testPunkt)return;try{if(online&&!p.id.startsWith('osm'))await rpc('bewerten',{p_id:p.id,p_da:da,p_geraet:geraet});liste=liste.map(x=>x.id==p.id?{...x,ok:x.ok+da,weg:x.weg+!da,zuletzt:da?Date.now():x.zuletzt}:x);if(p.eigen&&!da)liste=liste.filter(x=>x.id!=p.id);sichern()}catch{info('Das hat nicht geklappt. Bist du online?')}}
+async function holeMeldungen(o){if(!online||Date.now()-holZeit<60000&&holOrt&&abstand(holOrt,o)<5000)return;holZeit=Date.now();holOrt=o;try{liste=(await rpc('meldungen_nahe',{p_lat:+o.lat.toFixed(2),p_lng:+o.lng.toFixed(2)})).map(z=>({...z,tempo:z.tempo??undefined,zuletzt:Date.parse(z.zuletzt),eigen:eigene.has(z.id)}))}catch{}}
+async function bewerten(p,da){if(p===testPunkt)return;try{if(teilen()&&!p.id.startsWith('osm'))await rpc('bewerten',{p_id:p.id,p_da:da,p_geraet:geraet});liste=liste.map(x=>x.id==p.id?{...x,ok:x.ok+da,weg:x.weg+!da,zuletzt:da?Date.now():x.zuletzt}:x);if(p.eigen&&!da)liste=liste.filter(x=>x.id!=p.id);sichern()}catch{info('Das hat nicht geklappt. Bist du online?')}}
 async function meldeHier(typ){
  if(!L.pos)return info('Dein Standort ist noch nicht da.');const b=TYPEN[typ].blitzer,o=L.pos;
  const nah=meldungen().find(p=>p.typ==typ&&abstand(p,o)<250);if(nah){await bewerten(nah,true);return info(TYPEN[typ].name+' bestätigt')}
  const p={id:zufall(),typ,...o,tempo:b&&L.limit>0?L.limit:undefined,ok:1,weg:0,zuletzt:Date.now(),eigen:true};
- try{if(online)p.id=await rpc('melden',{p_typ:typ,p_lat:o.lat,p_lng:o.lng,p_tempo:p.tempo?Math.round(p.tempo):null,p_geraet:geraet});liste.push(p);gesagt.set(p.id,Date.now());sichern();info(TYPEN[typ].name+' gemeldet')}catch{info('Das hat nicht geklappt. Bist du online?')}}
+ try{if(teilen())p.id=await rpc('melden',{p_typ:typ,p_lat:o.lat,p_lng:o.lng,p_tempo:p.tempo?Math.round(p.tempo):null,p_geraet:geraet});eigene.add(p.id);liste.push(p);gesagt.set(p.id,Date.now());sichern();info(TYPEN[typ].name+(online&&test?': in der Testfahrt nur für dich, nichts gesendet':' gemeldet'))}catch{info('Das hat nicht geklappt. Bist du online?')}}
 
 // ---------- Tag und Nacht
 const ZEI={ton1:'M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9a4.2 4.2 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11',ton0:'M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16.5 9.5l5 5M21.5 9.5l-5 5',sat1:'M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20',sat0:'M12 3a9 9 0 1 0 .01 0zM3.5 9.5h17M3.5 14.5h17M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18',drei1:'M4 5h16v14H4zM4 12h16M12 5v14',drei0:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',tag:'M12 7.5a4.5 4.5 0 1 0 .01 0zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19',nacht:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z',auto:'M12 3a9 9 0 1 0 .01 0zM12 3v18M12 7.5h6.5M12 12h8.5M12 16.5h6.5'};
@@ -294,7 +294,7 @@ function karteStart(){
   karte.addLayer({id:'bl1',type:'circle',source:'blitzer',paint:{'circle-color':'#d9122c','circle-stroke-color':'#fff','circle-stroke-width':2,'circle-radius':['case',['has','point_count'],['step',['get','point_count'],14,20,18,200,23],8]}});
   karte.addLayer({id:'bl2',type:'symbol',source:'blitzer',filter:['has','point_count'],layout:{'text-field':['get','point_count_abbreviated'],'text-font':['Noto Sans Bold'],'text-size':13,'text-allow-overlap':true},paint:{'text-color':'#fff'}});
   karte.on('click','bl1',e=>{const f=e.features[0],c=f.geometry.coordinates;if(f.properties.point_count)karte.easeTo({center:c,zoom:Math.min(14,karte.getZoom()+2.2)});else info(`Fester Blitzer${f.properties.l?', '+f.properties.l+' zulässig':''}`)});
-  bereit=true;kartenArt();zeigeRoute();blitzerLaden().then(blitzerLayer);setTimeout(()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'),6000)});
+  bereit=true;kartenArt();zeigeRoute();blitzerLaden().then(blitzerLayer);umgebung();karte.on('moveend',umgebung);setTimeout(()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'),6000)});
  karte.on('dragstart',e=>{if(e.originalEvent){folgen=false;$('zumir').hidden=!L.faehrt}});
  const el=document.createElement('div');el.className='auto';el.style.zIndex=2;el.innerHTML='<svg viewBox="-27 -27 54 54"><path d="M0-22 17 17 0 8-17 17z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M0-19 14 14 0 6-14 14z" fill="#1554f0"/></svg>';
  auto=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'});}
@@ -311,9 +311,13 @@ function kartenFarben(){if(!bereit)return;const hell=nacht||E.sat;
  for(const i of['sen','bay']){karte.setPaintProperty(i,'raster-brightness-max',nacht?.5:1);karte.setPaintProperty(i,'raster-saturation',nacht?-.35:0)}}
 function kartenArt(){const s=(i,k,n)=>{$(i).innerHTML=zeichen(k);$(i).setAttribute('aria-label',n)};s('sat',E.sat?'sat1':'sat0',E.sat?'Zur Straßenkarte':'Zum Satellitenbild');s('drei',E.drei?'drei1':'drei0',E.drei?'Von oben ansehen':'In 3D ansehen');if(!bereit)return;kartenFarben();
  for(const[id,[typ,v]]of vorher)karte.setLayoutProperty(id,'visibility',E.sat&&typ!='symbol'&&typ!='background'?'none':v);for(const i of['sen','bay'])karte.setLayoutProperty(i,'visibility',E.sat?'visible':'none')}
+// Vor der Fahrt: Meldungen rund um die Kartenmitte zeigen, Blitzer nur in erlaubten Ländern
+async function umgebung(){if(!online||!bereit||L.faehrt||N||karte.getZoom()<9)return;const c=karte.getCenter();await holeMeldungen({lat:c.lat,lng:c.lng});const jetzt=Date.now(),m=meldungen().filter(p=>!E.aus.includes(p.typ)&&(E.unsicher||sicher(p,jetzt)>=60));
+ await Promise.all([...new Map(m.filter(p=>TYPEN[p.typ].blitzer).map(p=>[kkey(p),p])).values()].map(osmLaden));if(L.faehrt||N)return;L={...L,punkte:m.filter(p=>{const l=landBei(p);return!TYPEN[p.typ].blitzer||l&&erlaubt(l)})};zeigeNadeln()}
+function nadelText(p){const gb=landBei(p)=='GB';return[TYPEN[p.typ].name,p.tempo?(gb?Math.round(p.tempo/MPH)+' mph':p.tempo+' km/h')+' zulässig':'',p.id.startsWith('osm')?'fester Standort':p===testPunkt?'nur ein Test':alter(p.zuletzt)+' gemeldet'].filter(Boolean).join(', ')}
 function zeigeNadeln(){if(!karte)return;const da=new Set(L.punkte.map(p=>p.id));
  for(const[id,m]of nadeln)if(!da.has(id)){m.remove();nadeln.delete(id)}
- for(const p of L.punkte)if(!nadeln.has(p.id)){const b=TYPEN[p.typ].blitzer,el=document.createElement('div');el.className='nadel'+(b?'':' haz');el.title=TYPEN[p.typ].name;
+ for(const p of L.punkte)if(!nadeln.has(p.id)){const b=TYPEN[p.typ].blitzer,el=document.createElement('div');el.className='nadel'+(b?'':' haz');el.title=TYPEN[p.typ].name;el.onclick=e=>{e.stopPropagation();info(nadelText(p),6000)};
   el.innerHTML=`<svg viewBox="0 0 48 58"><path d="M15 41 24 57 33 41z" fill="#fff"/><circle cx="24" cy="24" r="23" fill="#fff"/><circle class="f" cx="24" cy="24" r="19.5"/><path d="${PFAD[p.typ]}" transform="translate(12 12)"/></svg>`;
   nadeln.set(p.id,new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([p.lng,p.lat]).addTo(karte))}}
 
@@ -326,7 +330,7 @@ function fahrtStart(navi){
  tonAn();folgen=true;L={...L,faehrt:true,pos:null};blitzerLayer();wach();if(E.ton&&navi!==true)sprich(['an']);
  beob=navigator.geolocation.watchPosition(g=>{const c=g.coords;if(c.accuracy<=80)ortung({lat:c.latitude,lng:c.longitude},(c.speed??0)*3.6,c.heading)},
   e=>{if(e.code==1){fahrtStop();info('Standort ist nicht erlaubt. iPhone: Einstellungen, Datenschutz, Ortungsdienste, Safari-Websites auf «Beim Verwenden» stellen.',12000)}},{enableHighAccuracy:true,maximumAge:0,timeout:30000});zeige()}
-function fahrtStop(){if(beob!=null)navigator.geolocation.clearWatch(beob);beob=null;clearInterval(test);test=null;testPunkt=null;still();licht?.release?.().catch(()=>{});licht=null;gesagt.clear();letzte=null;N=null;zeigeRoute();L={...L,faehrt:false,w:null,frage:null,kmh:0,limit:undefined,punkte:[]};blitzerLayer();zeigeNadeln();$('zumir').hidden=true;zeige()}
+function fahrtStop(){if(beob!=null)navigator.geolocation.clearWatch(beob);beob=null;clearInterval(test);test=null;testPunkt=null;still();licht?.release?.().catch(()=>{});licht=null;gesagt.clear();letzte=null;N=null;zeigeRoute();L={...L,faehrt:false,w:null,frage:null,kmh:0,limit:undefined,punkte:[]};blitzerLayer();zeigeNadeln();$('zumir').hidden=true;zeige();umgebung()}
 function ortung(pos,kmh,heading){
  if(!L.faehrt)return;kmh=Math.max(0,kmh||0);let kurs=L.kurs;
  if(kmh>5){if(heading!=null&&!isNaN(heading)&&heading>=0)kurs=heading;else if(letzte&&abstand(letzte,pos)>5)kurs=kursVon(letzte,pos)}
@@ -423,7 +427,7 @@ function zeigePlan(){const r=N.routen[N.i];$('pz').textContent=N.ziel.name;$('pv
  L={...L,punkte:r.blitzer.slice(0,150).map(b=>b.punkt)};zeigeNadeln();zeigeRoute();zeige();folgen=false;karte?.fitBounds(r.box,{padding:{top:90,bottom:Math.min(innerHeight*.55,400),left:40,right:70},pitch:0,bearing:0,duration:800})}
 $('wege').onclick=e=>{const b=e.target.closest('button');if(b){N.i=+b.dataset.i;zeigePlan()}};
 $('kette').onclick=e=>{const b=e.target.closest('button');if(b){const p=N.routen[N.i].blitzer[b.dataset.b].punkt;karte?.easeTo({center:[p.lng,p.lat],zoom:15.5,padding:{top:60,bottom:360}})}};
-function planWeg(){N=null;L={...L,punkte:[]};zeigeNadeln();zeigeRoute();zeige()}
+function planWeg(){N=null;L={...L,punkte:[]};zeigeNadeln();zeigeRoute();zeige();umgebung()}
 $('pzu').onclick=planWeg;
 async function naviLos(){tonAn();if(N.von){const z=N.ziel;info('Route ab deinem Standort …',15000);try{const a=await hier();N={ziel:z,routen:await holeRouten(a,z),i:0,aktiv:false}}catch{return info('Dein Standort oder der Routendienst ist nicht erreichbar.',7000)}$('info').hidden=true}
  N.aktiv=true;N.s=0;N.weg=0;N.frisch=Date.now();if(!L.faehrt)fahrtStart(true);if(!L.faehrt)return;folgen=true;zeigeRoute();if(E.ton)sprich(['los']);zeige()}
