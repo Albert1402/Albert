@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Vorblick</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vorblick"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b4da2">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
+<style>
+:root{color-scheme:light dark;--blau:#0b4da2;--rot:#c4122f;--gelb:#ffcb05;--fl:light-dark(#fff,#13233a);--tx:light-dark(#10203a,#f2f6fc);--ls:light-dark(#53627a,#a9b8cf);--li:light-dark(#d5dce6,#2c4163)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#0b4da2;color:var(--tx);font:16px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif}
+p,h1,h2,h3{margin:0}button,select{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:12px;padding:0 16px;font-weight:600;background:var(--li);cursor:pointer;touch-action:manipulation}
+button.b{background:var(--blau);color:#fff}:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}[hidden]{display:none!important}
+#karte{position:fixed;inset:0}
+#app{position:fixed;inset:0;max-width:620px;margin:auto;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 34px);display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#app>*{pointer-events:auto}
+#ban{background:var(--blau);color:#fff;border:2px solid;border-radius:16px;padding:13px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 14px #0005}
+#ban.ctl{background:var(--rot)}#ban.haz{background:var(--gelb);color:#14161a}
+#ban div{flex:1}#ban h1{font-size:21px;line-height:1.15}#ban p{font-size:15px}#ban svg{width:42px;height:42px;flex:none}#weit{font-size:28px;font-weight:800;white-space:nowrap}
+#seite{display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none!important}#seite button{pointer-events:auto;box-shadow:0 2px 8px #0004}
+#luft{flex:1;pointer-events:none!important}
+.k{background:var(--fl);border-radius:16px;padding:13px;box-shadow:0 4px 14px #0004;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.k p{flex:1 1 120px;font-weight:600}
+#tempo{min-width:92px;text-align:right;color:var(--ls)}#kmh{display:block;font-size:50px;line-height:.95;font-weight:800;color:var(--tx);font-variant-numeric:tabular-nums}#kmh.zu{color:light-dark(#c4122f,#ff8091)}
+#lim{width:62px;height:62px;border-radius:50%;border:7px solid var(--rot);background:#fff;color:#111;font-size:22px;font-weight:800;display:grid;place-items:center;flex:none}#lim.x{border-color:#8b93a0}
+.g{flex:1}
+dialog{border:0;padding:20px;background:var(--fl);color:var(--tx);border-radius:20px;width:min(560px,calc(100% - 20px));max-height:88%;overflow:auto}dialog::backdrop{background:#000a}
+dialog h2{font-size:27px;line-height:1.15;margin-bottom:12px}dialog h3{font-size:20px;margin:20px 0 6px}dialog p{margin:10px 0}
+dialog label{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:50px;border-bottom:1px solid var(--li);font-size:17px}label small{display:block;color:var(--ls);font-size:14px}
+input[type=checkbox]{width:26px;height:26px;accent-color:var(--blau);flex:none}select{height:44px;border-radius:10px;border:1px solid var(--li);background:var(--fl);padding:0 8px;font-size:16px;flex:none}label>span{padding:6px 0}
+#arten{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin:14px 0}#arten button{background:var(--gelb);color:#14161a;padding:12px 4px 10px;display:grid;justify-items:center;gap:6px;font-size:14px;line-height:1.15}#arten .ctl{background:var(--rot);color:#fff}#arten svg{width:34px;height:34px}
+.zu{width:100%}a{color:light-dark(#0b4da2,#7db4ff)}
+.nadel{width:46px;height:56px;cursor:pointer}.auto{width:54px;height:54px}
+.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{z-index:0;bottom:env(safe-area-inset-bottom)!important}.maplibregl-ctrl-attrib{font-size:11px}
+</style></head><body>
+<div id="karte"></div>
+<div id="app">
+<div id="ban" role="status"><span id="bi" hidden></span><div><h1 id="bt">Bereit</h1><p id="bs">Tippe auf «Fahrt starten»</p></div><span id="weit"></span></div>
+<div id="seite"><button class="b" id="ton">Ansage aus</button><button class="b" id="sat">Karte</button><button class="b" id="drei">Von oben</button><button class="b" id="zumir" hidden style="background:var(--rot)">Zu mir</button></div>
+<div id="luft"></div>
+<div class="k" id="info" hidden><p></p></div>
+<div class="k" id="frage" hidden><p></p><button class="b" id="ja">Ja</button><button id="weg">Weg</button></div>
+<div class="k"><div class="k" id="fahrt" hidden style="padding:0;box-shadow:none;width:100%;flex-wrap:nowrap"><div id="tempo"><span id="kmh">0</span>km/h</div><div id="lim">?</div><button class="b g" id="melde">Melden</button></div>
+<button class="b g" id="start">Fahrt starten</button><button id="opt">Einstellungen</button></div>
+</div>
+<dialog id="d1"><h2>Was siehst du?</h2><p>Melde nur im Stand oder lass den Beifahrer tippen.</p><div id="arten"></div><button class="zu">Abbrechen</button></dialog>
+<dialog id="d2"><h2>Einstellungen</h2>
+<button class="b zu" id="test" type="button">Testfahrt ohne Auto</button>
+<label for="stimme"><span>Stimme<small>Beim Wechseln hörst du eine Probe</small></span><select id="stimme"><option value="sophie">Sophie</option><option value="lena">Lena</option><option value="mia">Mia</option></select></label>
+<label for="ab"><span>Warnen ab</span><select id="ab"><option value="0">Automatisch</option><option value="300">300 m</option><option value="500">500 m</option><option value="800">800 m</option></select></label>
+<label for="unsicher"><span>Unsichere Meldungen zeigen</span><input id="unsicher" type="checkbox"></label>
+<h3>Wovor warnen?</h3><div id="filter"></div>
+<h3>Rechtliches</h3><p class="recht"></p><p id="server"></p>
+<p>Tempolimits, Straßen und feste Blitzer: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, Karte: OpenFreeMap. Luftbilder: Bayerische Vermessungsverwaltung; Europäische Union, enthält Copernicus Sentinel-2 Daten 2024, verarbeitet durch das BKG. Alle Angaben ohne Gewähr, es gelten die Schilder.</p>
+<p>Standort: Er bleibt auf deinem Handy. Zum Laden der Daten erfahren die Kartendienste nur, welcher Kartenausschnitt gebraucht wird, und deine IP-Adresse.</p>
+<button class="b zu">Fertig</button></dialog>
+<dialog id="d3"><h2>Willkommen bei Vorblick</h2><p class="recht"></p><p><b>Lass Vorblick beim Fahren offen.</b> Bei gesperrtem Bildschirm oder in einer anderen App kommen keine Warnungen.</p><p id="heim">Tipp: In Safari auf «Teilen» und dann «Zum Home-Bildschirm» tippen, dann öffnet sich Vorblick wie eine App.</p><button class="b zu">Verstanden</button></dialog>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous"></script>
+<script>
+// Server für gemeinsame Meldungen (Supabase, schema.sql). Leer = Meldungen bleiben auf diesem Handy.
+const SERVER_URL='',SERVER_KEY='';
+const LAENDER=['DE']; // nur hier gibt es Blitzer-Warnungen
+const OSM='https://overpass-api.de/api/interpreter';
+const CUT={"sophie":{"ampel1":[0.0,1.86],"ampel2":[2.17,2.02],"ampel3":[4.5,1.92],"ampel4":[6.73,1.95],"ampel5":[8.99,2.07],"ampel6":[11.37,2.05],"ampel7":[13.73,1.95],"ampel8":[15.99,1.92],"ampel9":[18.22,1.86],"an":[20.39,1.32],"bau1":[22.02,2.12],"bau2":[24.45,2.1],"bau3":[26.86,1.87],"bau4":[29.04,2.01],"bau5":[31.36,2.18],"bau6":[33.85,1.99],"bau7":[36.15,2.21],"bau8":[38.67,2.03],"bau9":[41.01,2.02],"fest1":[43.34,1.85],"fest2":[45.5,2.28],"fest3":[48.09,1.98],"fest4":[50.38,1.86],"fest5":[52.55,1.88],"fest6":[54.74,2.03],"fest7":[57.08,2.01],"fest8":[59.4,1.95],"fest9":[61.66,2.07],"glatt1":[64.04,2.3],"glatt2":[66.65,2.28],"glatt3":[69.24,2.31],"glatt4":[71.86,2.38],"glatt5":[74.55,2.37],"glatt6":[77.23,2.47],"glatt7":[80.01,2.52],"glatt8":[82.84,2.37],"glatt9":[85.52,2.43],"mobil1":[88.26,2.04],"mobil2":[90.61,2.2],"mobil3":[93.12,1.87],"mobil4":[95.3,1.94],"mobil5":[97.55,2.17],"mobil6":[100.03,2.19],"mobil7":[102.53,1.85],"mobil8":[104.69,1.9],"mobil9":[106.9,2.2],"panne1":[109.41,2.06],"panne2":[111.78,2.41],"panne3":[114.5,2.35],"panne4":[117.16,2.35],"panne5":[119.82,2.23],"panne6":[122.36,2.37],"panne7":[125.04,2.42],"panne8":[127.77,2.29],"panne9":[130.37,2.26],"stau1":[132.94,2.22],"stau2":[135.47,2.17],"stau3":[137.95,2.07],"stau4":[140.33,2.25],"stau5":[142.89,2.24],"stau6":[145.44,2.29],"stau7":[148.04,2.29],"stau8":[150.64,2.15],"stau9":[153.1,2.15],"strecke1":[155.56,2.07],"strecke2":[157.94,2.15],"strecke3":[160.4,2.24],"strecke4":[162.95,2.05],"strecke5":[165.31,2.01],"strecke6":[167.63,2.23],"strecke7":[170.17,2.25],"strecke8":[172.73,2.07],"strecke9":[175.11,2.21],"unfall1":[177.63,1.88],"unfall2":[179.82,1.84],"unfall3":[181.97,1.82],"unfall4":[184.1,2.07],"unfall5":[186.48,1.83],"unfall6":[188.62,1.85],"unfall7":[190.78,1.91],"unfall8":[193.0,1.93],"unfall9":[195.24,1.98],"wild1":[197.53,2.39],"wild2":[200.23,2.52],"wild3":[203.06,2.15],"wild4":[205.52,2.27],"wild5":[208.1,2.17],"wild6":[210.58,2.35],"wild7":[213.24,2.44],"wild8":[215.99,2.29],"wild9":[218.59,2.22],"z100":[221.12,1.7],"z110":[223.13,1.86],"z120":[225.3,1.74],"z130":[227.35,2.11],"z20":[229.78,1.77],"z30":[231.86,1.62],"z40":[233.79,1.49],"z50":[235.59,1.68],"z60":[237.58,1.71],"z70":[239.6,1.59],"z80":[241.5,1.34],"z90":[243.15,1.65]},"lena":{"ampel1":[0.0,1.84],"ampel2":[2.15,1.87],"ampel3":[4.33,1.78],"ampel4":[6.42,1.88],"ampel5":[8.61,1.99],"ampel6":[10.91,2.03],"ampel7":[13.25,1.94],"ampel8":[15.5,1.88],"ampel9":[17.69,1.78],"an":[19.78,1.25],"bau1":[21.34,1.81],"bau2":[23.46,1.98],"bau3":[25.75,1.81],"bau4":[27.87,1.95],"bau5":[30.13,1.82],"bau6":[32.26,2.04],"bau7":[34.61,1.95],"bau8":[36.87,1.93],"bau9":[39.11,1.79],"fest1":[41.21,1.89],"fest2":[43.41,2.15],"fest3":[45.87,1.72],"fest4":[47.9,1.84],"fest5":[50.05,1.71],"fest6":[52.07,2.03],"fest7":[54.41,1.86],"fest8":[56.58,1.96],"fest9":[58.85,1.87],"glatt1":[61.03,2.07],"glatt2":[63.41,2.17],"glatt3":[65.89,2.09],"glatt4":[68.29,2.23],"glatt5":[70.83,2.15],"glatt6":[73.29,2.27],"glatt7":[75.87,2.41],"glatt8":[78.59,2.13],"glatt9":[81.03,2.23],"mobil1":[83.57,1.76],"mobil2":[85.64,2.02],"mobil3":[87.97,1.72],"mobil4":[90.0,1.96],"mobil5":[92.27,1.92],"mobil6":[94.5,1.84],"mobil7":[96.65,1.8],"mobil8":[98.76,1.81],"mobil9":[100.88,1.82],"panne1":[103.01,1.89],"panne2":[105.21,2.06],"panne3":[107.58,1.94],"panne4":[109.83,2.2],"panne5":[112.34,2.04],"panne6":[114.69,2.21],"panne7":[117.21,2.28],"panne8":[119.8,2.04],"panne9":[122.15,2.12],"stau1":[124.58,1.89],"stau2":[126.78,2.04],"stau3":[129.13,1.97],"stau4":[131.41,2.03],"stau5":[133.75,1.91],"stau6":[135.97,2.17],"stau7":[138.45,2.17],"stau8":[140.93,1.97],"stau9":[143.21,2.12],"strecke1":[145.64,2.0],"strecke2":[147.95,2.03],"strecke3":[150.29,1.94],"strecke4":[152.54,1.95],"strecke5":[154.8,1.86],"strecke6":[156.97,2.22],"strecke7":[159.5,2.23],"strecke8":[162.04,2.12],"strecke9":[164.47,2.08],"unfall1":[166.86,1.82],"unfall2":[168.99,1.92],"unfall3":[171.22,1.72],"unfall4":[173.25,1.85],"unfall5":[175.41,1.66],"unfall6":[177.38,1.69],"unfall7":[179.38,1.79],"unfall8":[181.48,1.71],"unfall9":[183.5,1.77],"wild1":[185.58,2.16],"wild2":[188.05,2.09],"wild3":[190.45,2.08],"wild4":[192.84,1.95],"wild5":[195.1,1.99],"wild6":[197.4,2.28],"wild7":[199.99,2.46],"wild8":[202.76,1.98],"wild9":[205.05,2.23],"z100":[207.59,1.62],"z110":[209.52,1.6],"z120":[211.43,1.76],"z130":[213.5,1.72],"z20":[215.54,1.48],"z30":[217.33,1.48],"z40":[219.12,1.47],"z50":[220.9,1.54],"z60":[222.75,1.48],"z70":[224.55,1.72],"z80":[226.58,1.27],"z90":[228.15,1.56]},"mia":{"ampel1":[0.0,1.77],"ampel2":[2.08,1.86],"ampel3":[4.25,1.83],"ampel4":[6.39,1.77],"ampel5":[8.47,1.81],"ampel6":[10.59,1.82],"ampel7":[12.72,1.88],"ampel8":[14.91,1.74],"ampel9":[16.96,1.83],"an":[19.1,1.16],"bau1":[20.57,1.87],"bau2":[22.75,1.82],"bau3":[24.88,1.81],"bau4":[27.0,1.77],"bau5":[29.08,1.8],"bau6":[31.19,1.97],"bau7":[33.47,1.91],"bau8":[35.69,1.83],"bau9":[37.83,1.91],"fest1":[40.05,1.77],"fest2":[42.13,1.94],"fest3":[44.38,1.88],"fest4":[46.57,1.84],"fest5":[48.72,1.75],"fest6":[50.78,1.81],"fest7":[52.9,1.93],"fest8":[55.14,1.66],"fest9":[57.11,1.74],"glatt1":[59.16,2.07],"glatt2":[61.54,2.09],"glatt3":[63.94,2.06],"glatt4":[66.31,2.08],"glatt5":[68.7,1.9],"glatt6":[70.91,2.16],"glatt7":[73.38,2.23],"glatt8":[75.92,2.05],"glatt9":[78.28,2.18],"mobil1":[80.77,1.73],"mobil2":[82.81,1.86],"mobil3":[84.98,1.81],"mobil4":[87.1,1.77],"mobil5":[89.18,1.79],"mobil6":[91.28,1.85],"mobil7":[93.44,1.96],"mobil8":[95.71,1.88],"mobil9":[97.9,1.78],"panne1":[99.99,1.85],"panne2":[102.15,2.11],"panne3":[104.57,2.0],"panne4":[106.88,1.96],"panne5":[109.15,1.87],"panne6":[111.33,1.99],"panne7":[113.63,1.92],"panne8":[115.86,2.14],"panne9":[118.31,2.03],"stau1":[120.65,1.94],"stau2":[122.9,2.04],"stau3":[125.25,1.87],"stau4":[127.43,2.02],"stau5":[129.76,1.96],"stau6":[132.03,1.95],"stau7":[134.29,1.91],"stau8":[136.51,1.87],"stau9":[138.69,1.86],"strecke1":[140.86,1.88],"strecke2":[143.05,1.86],"strecke3":[145.22,1.87],"strecke4":[147.4,1.74],"strecke5":[149.45,1.9],"strecke6":[151.66,1.88],"strecke7":[153.85,2.13],"strecke8":[156.29,1.93],"strecke9":[158.53,1.81],"unfall1":[160.65,1.69],"unfall2":[162.65,1.74],"unfall3":[164.7,1.73],"unfall4":[166.74,1.75],"unfall5":[168.8,1.68],"unfall6":[170.79,1.72],"unfall7":[172.82,1.71],"unfall8":[174.84,1.72],"unfall9":[176.87,1.75],"wild1":[178.93,2.01],"wild2":[181.25,2.02],"wild3":[183.58,2.1],"wild4":[185.99,2.04],"wild5":[188.34,2.03],"wild6":[190.68,1.92],"wild7":[192.91,2.24],"wild8":[195.46,2.01],"wild9":[197.78,1.98],"z100":[200.07,1.54],"z110":[201.92,1.56],"z120":[203.79,1.71],"z130":[205.81,1.65],"z20":[207.77,1.4],"z30":[209.48,1.56],"z40":[211.35,1.43],"z50":[213.09,1.55],"z60":[214.95,1.34],"z70":[216.59,1.61],"z80":[218.51,1.45],"z90":[220.27,1.35]}};
+const TYPEN = {
+    fest: { name: 'Fester Blitzer', blitzer: true, stunden: 24 * 365 },
+    mobil: { name: 'Mobiler Blitzer', blitzer: true, stunden: 6 },
+    ampel: { name: 'Rotlichtblitzer', blitzer: true, stunden: 24 * 365 },
+    strecke: { name: 'Abschnittskontrolle', blitzer: true, stunden: 24 * 365 },
+    unfall: { name: 'Unfall', blitzer: false, stunden: 2 },
+    stau: { name: 'Stau', blitzer: false, stunden: 1 },
+    panne: { name: 'Panne', blitzer: false, stunden: 1.5 },
+    glatt: { name: 'Glätte', blitzer: false, stunden: 5 },
+    wild: { name: 'Wildwechsel', blitzer: false, stunden: 4 },
+    bau: { name: 'Baustelle', blitzer: false, stunden: 72 },
+};
+const LIMITS = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130];
+const R = 6371000, rad = Math.PI / 180;
+function abstand(a, b) {
+    const x = (b.lng - a.lng) * rad * Math.cos(((a.lat + b.lat) / 2) * rad), y = (b.lat - a.lat) * rad;
+    return Math.hypot(x, y) * R;
+}
+function kursVon(a, b) {
+    const x = (b.lng - a.lng) * Math.cos(((a.lat + b.lat) / 2) * rad), y = b.lat - a.lat;
+    return (Math.atan2(x, y) / rad + 360) % 360;
+}
+function winkel(a, b) {
+    const d = Math.abs(a - b) % 360;
+    return d > 180 ? 360 - d : d;
+}
+/** Ab welcher Entfernung gewarnt wird: 300 bis 900 m, je nach Tempo, auf 100 m genau. */
+function warnAbstand(kmh, fest = 0) {
+    return fest || Math.max(300, Math.min(900, Math.round(kmh * 0.07) * 100));
+}
+function sicher(p, jetzt) {
+    if (p.id.startsWith('osm'))
+        return 100;
+    const alter = (jetzt - p.zuletzt) / 3600000 / TYPEN[p.typ].stunden;
+    return Math.round((100 * (p.ok + 1) / (p.ok + p.weg + 1.5)) * Math.max(0.3, 1 - alter * 0.6));
+}
+const gueltig = (p, jetzt) => p.id.startsWith('osm') || (jetzt - p.zuletzt < TYPEN[p.typ].stunden * 3600000 && p.weg < Math.max(3, p.ok + 1));
+/** Der nächste Punkt voraus. Seitlich darf er höchstens 45 m neben der Fahrtrichtung liegen, in der Ferne etwas mehr (Kurven). */
+function naechster(punkte, pos, kurs, max) {
+    let best = null;
+    for (const p of punkte) {
+        const m = abstand(pos, p);
+        if (m > max || m < 8)
+            continue;
+        const w = winkel(kurs, kursVon(pos, p));
+        if (w > 60 || m * Math.sin(w * rad) > 45 + m * 0.12)
+            continue;
+        if (!best || m < best.meter)
+            best = { punkt: p, meter: m };
+    }
+    return best;
+}
+function ansageTeile(p, meter, limit) {
+    const hm = Math.max(1, Math.min(9, Math.round(meter / 100)));
+    const t = [`${p.typ}${hm}`];
+    if (TYPEN[p.typ].blitzer && limit && LIMITS.includes(limit))
+        t.push(`z${limit}`);
+    return t;
+}
+/** Tempolimit aus OpenStreetMap lesen. undefined = unbekannt, 0 = kein Limit. */
+function leseLimit(s) {
+    if (!s)
+        return undefined;
+    const fest = { none: 0, 'DE:urban': 50, 'DE:rural': 100, 'DE:motorway': 0, 'DE:zone30': 30, 'DE:zone:30': 30, 'DE:living_street': 7, walk: 7 };
+    if (s in fest)
+        return fest[s];
+    const n = parseInt(s, 10);
+    return Number.isFinite(n) && n > 0 && n <= 130 && !/mph/.test(s) ? n : undefined;
+}
+/** Limit der Straße, auf der man gerade fährt: nächstes Straßenstück mit passender Richtung. */
+function limitHier(wege, pos, kurs) {
+    let best = 25, limit;
+    const kx = Math.cos(pos.lat * rad) * rad * R, ky = rad * R;
+    for (const w of wege)
+        for (let i = 1; i < w.punkte.length; i++) {
+            const a = w.punkte[i - 1], b = w.punkte[i];
+            const ax = (a.lng - pos.lng) * kx, ay = (a.lat - pos.lat) * ky, dx = (b.lng - a.lng) * kx, dy = (b.lat - a.lat) * ky;
+            const l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)) : 0;
+            let d = Math.hypot(ax + dx * t, ay + dy * t);
+            if (d > 25)
+                continue;
+            if (kurs != null) {
+                const q = winkel(kurs, kursVon(a, b));
+                d += Math.min(q, 180 - q) * 0.5;
+            }
+            if (d < best) {
+                best = d;
+                limit = w.limit;
+            }
+        }
+    return limit;
+}
+const $=i=>document.getElementById(i),RECHT='In Deutschland dürfen Fahrer Blitzer-Warnungen während der Fahrt nicht nutzen (§ 23 Abs. 1c StVO). Das gilt auch, wenn die App auf dem Handy des Beifahrers läuft. Informiere dich vor der Fahrt oder in einer Pause. Halte dich immer an das Tempolimit und bediene das Handy nicht am Steuer.';
+document.querySelectorAll('.recht').forEach(e=>e.textContent=RECHT);
+const eye=(y,r)=>`M12 ${y}a${r} ${r} 0 1 0 .01 0z`;
+const PFAD={fest:'M4 8h3l2-3h6l2 3h3v11H4z'+eye(10,3),mobil:'M6 3h12v9H6zM12 12v3M12 15l-5 6M12 15l5 6'+eye(5.5,2),ampel:'M8 2h8v20H8z'+eye(4.5,1.5)+eye(10.5,1.5)+eye(16.5,1.5),strecke:'M4 21V4M20 21V4M4 5l6 3-6 3M20 5l-6 3 6 3M8 17h8',unfall:'M12 3l10 18H2zM12 9v6M12 17.8v.4',stau:'M6 9l1.5-5h9L18 9v5H6zM4 18h16M4 21.5h16M8.5 11.5h.5M15 11.5h.5',panne:'M2 16v-4l4-1 3-4h7l3 4 3 1v4zM7 14.5a2.2 2.2 0 1 0 .01 0zM17 14.5a2.2 2.2 0 1 0 .01 0z',glatt:'M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 3.5l3 3 3-3M9 20.5l3-3 3 3',wild:'M8 2v5l4 3 4-3V2M4 4l4 3M20 4l-4 3M9 10l1 8 2 3 2-3 1-8',bau:'M3 7h18v7H3zM7 14v7M17 14v7M6 14l4-7M13 14l4-7'};
+const bild=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${PFAD[t]}"/></svg>`;
+const lade=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},sichere=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let E={ton:true,stimme:'sophie',ab:0,unsicher:true,aus:[],sat:true,drei:true,ok:false,...lade('einst',{})};
+if(!CUT[E.stimme])E.stimme='sophie';
+
+// ---------- Ansage
+let ac,quellen=[];const puffer={};
+const holeTon=v=>puffer[v]??=fetch(v+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n)));
+const tonAn=()=>{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume().catch(()=>{})};
+const still=()=>{quellen.forEach(q=>{try{q.stop()}catch{}});quellen=[]};
+async function sprich(teile){
+ if(!ac)return;const v=E.stimme;
+ try{const b=await holeTon(v);still();let t=ac.currentTime+.05;quellen=teile.filter(k=>CUT[v][k]).map(k=>{const[a,d]=CUT[v][k],q=ac.createBufferSource();q.buffer=b;q.connect(ac.destination);q.start(t,a,d);t+=d+.12;return q})}catch{delete puffer[v]}}
+
+// ---------- Kartendaten aus OpenStreetMap, kachelweise, 7 Tage gespeichert
+const G=.04,kacheln=new Map(),laedt=new Set();let sperre=0,osmFehler=false;
+const kkey=o=>Math.floor(o.lat/G)+'_'+Math.floor(o.lng/G);
+async function osmLaden(o){
+ const k=kkey(o);if(kacheln.has(k)||laedt.has(k)||Date.now()<sperre)return;laedt.add(k);
+ try{
+  const lager=await caches.open('osm1').catch(()=>null),ort='./osm1/'+k,alt=await lager?.match(ort).catch(()=>null);let d=alt&&await alt.json();
+  if(!d||Date.now()-d.zeit>6048e5){
+   const[y,x]=k.split('_').map(Number),bb=[y*G,x*G,(y+1)*G,(x+1)*G].map(n=>n.toFixed(4)).join(','),mitte=[(y+.5)*G,(x+.5)*G].map(n=>n.toFixed(4)).join(',');
+   const q=`[out:json][timeout:20];(node[highway=speed_camera](${bb});way[highway~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street)(_link)?$"](${bb}););out geom qt;is_in(${mitte});area._[boundary=administrative][admin_level=2];out tags;`;
+   const stop=new AbortController(),uhr=setTimeout(()=>stop.abort(),25000);
+   const r=await fetch(OSM,{method:'POST',signal:stop.signal,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)}).finally(()=>clearTimeout(uhr));if(!r.ok)throw r.status;
+   const j=await r.json();d={zeit:Date.now(),land:null,blitzer:[],wege:[]};
+   for(const e of j.elements){const l=leseLimit(e.tags?.maxspeed);
+    if(e.type=='area')d.land=e.tags['ISO3166-1']||e.tags['ISO3166-1:alpha2']||d.land;
+    else if(e.type=='node')d.blitzer.push({id:'osm'+e.id,typ:'fest',lat:e.lat,lng:e.lon,tempo:l||undefined,ok:1,weg:0,zuletzt:d.zeit});
+    else if(e.geometry)d.wege.push({limit:l??-1,ein:/yes|1/.test(e.tags.oneway||'')||/motorway/.test(e.tags.highway),haupt:/motorway|trunk|primary|secondary|tertiary/.test(e.tags.highway),punkte:e.geometry.map(p=>({lat:p.lat,lng:p.lon}))})}
+   lager?.put(ort,new Response(JSON.stringify(d))).catch(()=>{});}
+  kacheln.set(k,d);if(kacheln.size>24)kacheln.delete(kacheln.keys().next().value);osmFehler=false;
+ }catch{sperre=Date.now()+20000;osmFehler=true}finally{laedt.delete(k)}}
+const osmBei=os=>[...new Set(os.map(kkey))].map(k=>kacheln.get(k)).filter(Boolean);
+
+// ---------- Meldungen
+const zufall=()=>crypto.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
+const geraet=lade('geraet',null)||zufall();sichere('geraet',geraet);const online=!!(SERVER_URL&&SERVER_KEY);
+let liste=online?[]:lade('meldungen',[]),holZeit=0,holOrt=null,testPunkt=null;
+const rpc=async(f,b)=>{const r=await fetch(`${SERVER_URL}/rest/v1/rpc/${f}`,{method:'POST',headers:{apikey:SERVER_KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw r.status;const t=await r.text();return t?JSON.parse(t):null};
+const meldungen=()=>[...liste.filter(p=>gueltig(p,Date.now())),...(testPunkt?[testPunkt]:[])];
+const sichern=()=>{if(!online)sichere('meldungen',liste.filter(p=>gueltig(p,Date.now())))};
+async function holeMeldungen(o){if(!online||Date.now()-holZeit<60000&&holOrt&&abstand(holOrt,o)<5000)return;holZeit=Date.now();holOrt=o;try{liste=(await rpc('meldungen_nahe',{p_lat:+o.lat.toFixed(2),p_lng:+o.lng.toFixed(2)})).map(z=>({...z,tempo:z.tempo??undefined,zuletzt:Date.parse(z.zuletzt)}))}catch{}}
+async function bewerten(p,da){if(p===testPunkt)return;try{if(online&&!p.id.startsWith('osm'))await rpc('bewerten',{p_id:p.id,p_da:da,p_geraet:geraet});liste=liste.map(x=>x.id==p.id?{...x,ok:x.ok+da,weg:x.weg+!da,zuletzt:da?Date.now():x.zuletzt}:x);if(p.eigen&&!da)liste=liste.filter(x=>x.id!=p.id);sichern()}catch{info('Das hat nicht geklappt. Bist du online?')}}
+async function meldeHier(typ){
+ if(!L.pos)return info('Dein Standort ist noch nicht da.');const b=TYPEN[typ].blitzer,o=L.pos;
+ const nah=meldungen().find(p=>p.typ==typ&&abstand(p,o)<250);if(nah){await bewerten(nah,true);return info(TYPEN[typ].name+' bestätigt')}
+ const p={id:zufall(),typ,...o,tempo:b&&L.limit>0?L.limit:undefined,ok:1,weg:0,zuletzt:Date.now(),eigen:true};
+ try{if(online)p.id=await rpc('melden',{p_typ:typ,p_lat:o.lat,p_lng:o.lng,p_tempo:p.tempo??null,p_geraet:geraet});liste.push(p);gesagt.set(p.id,Date.now());sichern();info(TYPEN[typ].name+' gemeldet')}catch{info('Das hat nicht geklappt. Bist du online?')}}
+
+// ---------- Karte
+let karte=null,auto=null,folgen=true,bereit=false;const nadeln=new Map(),vorher=new Map();
+function karteStart(){
+ if(!window.maplibregl)return info('Die Karte konnte nicht geladen werden. Bist du online?');
+ try{karte=new maplibregl.Map({container:'karte',style:'https://tiles.openfreemap.org/styles/liberty',center:lade('ort',[10.62,47.88]),zoom:13,maxPitch:70,attributionControl:{compact:true},dragRotate:true})}catch{return info('Dieses Handy kann die Karte nicht anzeigen.')}
+ karte.on('style.load',()=>{
+  const ls=karte.getStyle().layers,erste=ls.find(l=>l.type=='line')?.id;for(const l of ls)vorher.set(l.id,[l.type,l.layout?.visibility??'visible']);
+  karte.addSource('sen',{type:'raster',tileSize:256,maxzoom:14,attribution:'Europäische Union, enthält Copernicus Sentinel-2 Daten 2024, verarbeitet durch das BKG',tiles:['https://sgx.geodatenzentrum.de/wms_sentinel2_de?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=rgb_2024&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg']});
+  karte.addSource('bay',{type:'raster',tileSize:256,maxzoom:19,minzoom:11,bounds:[8.95,47.25,13.9,50.6],attribution:'© Bayerische Vermessungsverwaltung',tiles:[1,2,3,4].map(n=>`https://wmtsod${n}.bayernwolke.de/wmts/by_dop/smerc/{z}/{x}/{y}`)});
+  karte.addLayer({id:'sen',type:'raster',source:'sen',layout:{visibility:'none'}},erste);karte.addLayer({id:'bay',type:'raster',source:'bay',layout:{visibility:'none'}},erste);
+  bereit=true;kartenArt();setTimeout(()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'),6000)});
+ karte.on('dragstart',e=>{if(e.originalEvent){folgen=false;$('zumir').hidden=!L.faehrt}});
+ const el=document.createElement('div');el.className='auto';el.innerHTML='<svg viewBox="-27 -27 54 54"><path d="M0-22 17 17 0 8-17 17z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M0-19 14 14 0 6-14 14z" fill="#0b4da2"/></svg>';
+ auto=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'});}
+function kartenArt(){$('sat').textContent=E.sat?'Karte':'Satellit';$('drei').textContent=E.drei?'Von oben':'3D';if(!bereit)return;
+ for(const[id,[typ,v]]of vorher)karte.setLayoutProperty(id,'visibility',E.sat&&typ!='symbol'&&typ!='background'?'none':v);for(const i of['sen','bay'])karte.setLayoutProperty(i,'visibility',E.sat?'visible':'none')}
+function zeigeNadeln(){if(!karte)return;const da=new Set(L.punkte.map(p=>p.id));
+ for(const[id,m]of nadeln)if(!da.has(id)){m.remove();nadeln.delete(id)}
+ for(const p of L.punkte)if(!nadeln.has(p.id)){const b=TYPEN[p.typ].blitzer,el=document.createElement('div');el.className='nadel';el.title=TYPEN[p.typ].name;
+  el.innerHTML=`<svg viewBox="0 0 48 58"><path d="M15 41 24 57 33 41z" fill="#fff"/><circle cx="24" cy="24" r="23" fill="#fff"/><circle cx="24" cy="24" r="19.5" fill="${b?'#c4122f':'#ffcb05'}"/><path d="${PFAD[p.typ]}" transform="translate(12 12)" fill="none" stroke="${b?'#fff':'#14161a'}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  nadeln.set(p.id,new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([p.lng,p.lat]).addTo(karte))}}
+
+// ---------- Fahrt
+let L={faehrt:false,pos:null,kurs:0,kmh:0,limit:undefined,land:null,punkte:[],w:null,frage:null},beob=null,letzte=null,licht=null,frageZeit=0,test=null;const gesagt=new Map();
+const wach=async()=>{try{if(L.faehrt&&document.visibilityState=='visible')licht=await navigator.wakeLock?.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){wach();if(ac&&L.faehrt)tonAn()}});
+function fahrtStart(){
+ if(!navigator.geolocation)return info('Dieses Handy gibt keinen Standort frei.');
+ tonAn();folgen=true;L={...L,faehrt:true,pos:null};wach();if(E.ton)sprich(['an']);
+ beob=navigator.geolocation.watchPosition(g=>{const c=g.coords;if(c.accuracy<=80)ortung({lat:c.latitude,lng:c.longitude},(c.speed??0)*3.6,c.heading)},
+  e=>{if(e.code==1){fahrtStop();info('Standort ist nicht erlaubt. iPhone: Einstellungen, Datenschutz, Ortungsdienste, Safari-Websites auf «Beim Verwenden» stellen.',12000)}},{enableHighAccuracy:true,maximumAge:0,timeout:30000});zeige()}
+function fahrtStop(){if(beob!=null)navigator.geolocation.clearWatch(beob);beob=null;clearInterval(test);test=null;testPunkt=null;still();licht?.release?.().catch(()=>{});licht=null;gesagt.clear();letzte=null;L={...L,faehrt:false,w:null,frage:null,kmh:0,limit:undefined,punkte:[]};zeigeNadeln();$('zumir').hidden=true;zeige()}
+function ortung(pos,kmh,heading){
+ if(!L.faehrt)return;kmh=Math.max(0,kmh||0);let kurs=L.kurs;
+ if(kmh>5){if(heading!=null&&!isNaN(heading)&&heading>=0)kurs=heading;else if(letzte&&abstand(letzte,pos)>5)kurs=kursVon(letzte,pos)}
+ if(!letzte||abstand(letzte,pos)>5)letzte=pos;
+ const vor={lat:pos.lat+.02*Math.cos(kurs*Math.PI/180),lng:pos.lng+.03*Math.sin(kurs*Math.PI/180)};
+ osmLaden(pos).then(()=>osmLaden(vor));holeMeldungen(pos);
+ const jetzt=Date.now(),da=osmBei([pos,vor]),land=osmBei([pos])[0]?.land??L.land,darf=LAENDER.includes(land),wege=da.flatMap(d=>d.wege).filter(w=>w.limit>=0);
+ const alle=[...new Map(da.flatMap(d=>d.blitzer).map(b=>[b.id,b])).values(),...meldungen()].filter(p=>(darf||p===testPunkt||!TYPEN[p.typ].blitzer)&&!E.aus.includes(p.typ)&&(E.unsicher||sicher(p,jetzt)>=60));
+ const punkte=alle.filter(p=>abstand(p,pos)<6000).slice(0,150),limit=limitHier(wege,pos,kmh>5?kurs:null),n=kmh>5?naechster(punkte,pos,kurs,3000):null;
+ let w=null,frage=L.frage;
+ if(n){const aktiv=n.meter<=warnAbstand(kmh,+E.ab),dort=n.punkt.tempo??limitHier(wege,n.punkt,kurs)??limit;w={...n,limit:dort||undefined,aktiv};
+  if(aktiv&&jetzt-(gesagt.get(n.punkt.id)??0)>600000){gesagt.set(n.punkt.id,jetzt);if(E.ton)sprich(ansageTeile(n.punkt,n.meter,dort))}}
+ const v=L.w;if(v?.aktiv&&v.meter<90&&n?.punkt.id!=v.punkt.id&&!v.punkt.id.startsWith('osm')&&!v.punkt.eigen&&v.punkt!==testPunkt){frage=v.punkt;frageZeit=jetzt+12000}
+ if(frage&&jetzt>frageZeit)frage=null;
+ L={...L,pos,kurs,kmh,limit,land,punkte,w,frage};zeigeNadeln();
+ if(auto){auto.setLngLat([pos.lng,pos.lat]).setRotation(kurs);if(!auto._map)auto.addTo(karte)}
+ if(karte&&folgen)karte.easeTo({center:[pos.lng,pos.lat],bearing:kurs,pitch:E.drei?60:0,zoom:17.3-Math.min(kmh,160)/60,padding:{top:140,bottom:120,left:0,right:0},duration:1000,easing:t=>t});
+ if(jetzt%20<1)sichere('ort',[pos.lng,pos.lat]);zeige()}
+
+// Testfahrt: folgt einer echten Straße aus OpenStreetMap, der Blitzer darauf ist erfunden
+async function testfahrt(){
+ if(L.faehrt)fahrtStop();tonAn();const m=karte?.getCenter()??{lat:47.88,lng:10.62},o={lat:m.lat,lng:m.lng};info('Testfahrt wird vorbereitet …',20000);
+ await osmLaden(o);const k=osmBei([o])[0];if(!k)return info('Die Straßendaten sind gerade nicht erreichbar. Versuch es in einer Minute noch einmal.',8000);
+ const id=p=>p.lat.toFixed(6)+p.lng.toFixed(6),H=k.wege.filter(w=>w.haupt&&w.punkte.length>1),nimm=(H.length?H:k.wege).slice();let bestens=[];
+ for(let z=0;z<Math.min(40,nimm.length);z++){const s=nimm[Math.floor(z*nimm.length/Math.min(40,nimm.length))],frei=new Set(nimm);let linie=s.punkte.slice(),lang=0;frei.delete(s);
+  for(let i=0;i<60;i++){const e=linie.at(-1),r=kursVon(linie.at(-2),e);let b=null,bw=50;for(const w of frei){for(const ps of w.ein?[w.punkte]:[w.punkte,w.punkte.slice().reverse()])if(id(ps[0])==id(e)&&ps.length>1){const q=winkel(r,kursVon(ps[0],ps[1]));if(q<bw){bw=q;b=[w,ps]}}}if(!b)break;frei.delete(b[0]);linie.push(...b[1].slice(1))}
+  for(let i=1;i<linie.length;i++)lang+=abstand(linie[i-1],linie[i]);if(!bestens.lang||lang>bestens.lang){bestens=linie;bestens.lang=lang}}
+ if(!(bestens.lang>400))return info('Hier gibt es keine passende Straße. Verschieb die Karte in einen Ort und versuch es noch einmal.',8000);
+ const bei=d=>{for(let i=1;i<bestens.length;i++){const a=bestens[i-1],b=bestens[i],l=abstand(a,b);if(d<=l&&l>0)return{lat:a.lat+(b.lat-a.lat)*d/l,lng:a.lng+(b.lng-a.lng)*d/l,kurs:kursVon(a,b)};d-=l}return null};
+ const zp=bei(Math.min(bestens.lang-60,900));testPunkt={id:'test',typ:'mobil',lat:zp.lat,lng:zp.lng,ok:9,weg:0,zuletzt:Date.now()};
+ folgen=true;L={...L,faehrt:true,pos:null,kurs:bestens.length?bei(1).kurs:0,land:null};info('Testfahrt: Der Blitzer ist erfunden.',6000);if(E.ton)sprich(['an']);zeige();let d=0;
+ const schritt=()=>{const p=bei(d);if(!p){fahrtStop();return info('Testfahrt beendet')}const l=limitHier(k.wege.filter(w=>w.limit>=0),p,p.kurs),v=(l>0?l:l===0?120:50)+4;ortung({lat:p.lat,lng:p.lng},v,p.kurs);d+=v/3.6};schritt();test=setInterval(schritt,1000);wach()}
+
+// ---------- Anzeige
+const weite=m=>m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.max(10,Math.round(m/10)*10)+' m',alter=z=>{const m=Math.round((Date.now()-z)/60000);return m<1?'gerade eben':m<60?`vor ${m} min`:m<2880?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} Tagen`};
+let infoUhr;function info(t,ms=4000){$('info').firstChild.textContent=t;$('info').hidden=false;clearTimeout(infoUhr);infoUhr=setTimeout(()=>$('info').hidden=true,ms)}
+function zeige(){const{w,faehrt}=L,an=!!w?.aktiv,b=w&&TYPEN[w.punkt.typ].blitzer;
+ $('ban').className=an?(b?'ctl':'haz'):'';$('bi').hidden=!w;if(w&&$('bi').dataset.t!=w.punkt.typ){$('bi').innerHTML=bild(w.punkt.typ);$('bi').dataset.t=w.punkt.typ}
+ $('bt').textContent=!faehrt?'Bereit':!L.pos?'Suche Standort':an?TYPEN[w.punkt.typ].name:'Freie Fahrt';
+ $('bs').textContent=!faehrt?'Tippe auf «Fahrt starten»':!L.pos?'Das dauert im Freien nur kurz':w?(an?[b&&w.limit?w.limit+' km/h zulässig':'',w.punkt.id.startsWith('osm')?'fester Standort':w.punkt===testPunkt?'nur ein Test':`${alter(w.punkt.zuletzt)}, ${sicher(w.punkt,Date.now())} % sicher`].filter(Boolean).join(', '):'Als Nächstes: '+TYPEN[w.punkt.typ].name):!osmBei([L.pos]).length?(osmFehler?'Straßendaten gerade nicht erreichbar':'Lade Straßendaten'):!LAENDER.includes(L.land)?'Blitzer-Warnungen sind in diesem Land aus':'Nichts gemeldet auf den nächsten 3 km';
+ $('weit').textContent=w?weite(w.meter):'';$('fahrt').hidden=!faehrt;$('kmh').textContent=Math.round(L.kmh);$('kmh').className=L.limit&&L.kmh>L.limit+2?'zu':'';
+ $('lim').textContent=L.limit===undefined?'?':L.limit||'–';$('lim').className=L.limit?'':'x';$('lim').setAttribute('aria-label',L.limit?'Tempolimit '+L.limit:L.limit===0?'Kein Tempolimit':'Tempolimit unbekannt');
+ $('start').textContent=faehrt?'Fahrt beenden':'Fahrt starten';$('start').className=faehrt?'g':'b g';$('ton').textContent=E.ton?'Ansage aus':'Ansage an';
+ $('frage').hidden=!L.frage;if(L.frage)$('frage').firstChild.textContent=TYPEN[L.frage.typ].name+' noch da?'}
+
+const stelle=e=>{E={...E,...e};sichere('einst',E);zeige()};
+$('start').onclick=()=>L.faehrt?fahrtStop():fahrtStart();$('test').onclick=()=>{$('d2').close();testfahrt()};
+$('ton').onclick=()=>{tonAn();stelle({ton:!E.ton});if(!E.ton)still();else sprich(['an'])};
+$('sat').onclick=()=>{stelle({sat:!E.sat});kartenArt()};$('drei').onclick=()=>{stelle({drei:!E.drei});kartenArt();if(!L.faehrt)karte?.easeTo({pitch:E.drei?60:0})};
+$('zumir').onclick=()=>{folgen=true;$('zumir').hidden=true};
+$('melde').onclick=()=>{$('arten').innerHTML=Object.keys(TYPEN).filter(t=>!TYPEN[t].blitzer||LAENDER.includes(L.land)).map(t=>`<button data-t="${t}" class="${TYPEN[t].blitzer?'ctl':''}">${bild(t)}${TYPEN[t].name.replace('Abschnittsk','Abschnitts-<br>k')}</button>`).join('');$('d1').showModal()};
+$('arten').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t){$('d1').close();meldeHier(t)}};
+$('ja').onclick=()=>{const p=L.frage;L.frage=null;zeige();if(p)bewerten(p,true)};$('weg').onclick=()=>{const p=L.frage;L.frage=null;zeige();if(p)bewerten(p,false)};
+$('opt').onclick=()=>$('d2').showModal();document.querySelectorAll('dialog .zu:not(#test)').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('filter').innerHTML=Object.keys(TYPEN).map(t=>`<label for="f-${t}"><span>${TYPEN[t].name}</span><input type="checkbox" id="f-${t}" data-t="${t}"></label>`).join('');
+document.querySelectorAll('#filter input').forEach(i=>i.checked=!E.aus.includes(i.dataset.t));$('stimme').value=E.stimme;$('ab').value=E.ab;$('unsicher').checked=E.unsicher;
+$('d2').onchange=e=>{stelle({stimme:$('stimme').value,ab:+$('ab').value,unsicher:$('unsicher').checked,aus:[...document.querySelectorAll('#filter input')].filter(i=>!i.checked).map(i=>i.dataset.t)});if(e.target.id=='stimme'){tonAn();sprich(['fest3','z50'])}};
+$('server').textContent=online?'Deine Meldungen sind für alle sichtbar, ohne deinen Namen.':'Testbetrieb: Deine Meldungen bleiben auf diesem Handy.';
+$('heim').hidden=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+$('d3').onclose=()=>stelle({ok:true});karteStart();zeige();if(!E.ok)$('d3').showModal();
+</script></body></html>
