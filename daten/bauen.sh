@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Baut die Kartendaten: bauen.sh auszug.osm.pbf ziel/
 set -euo pipefail
-cd "$(dirname "$0")"; Q=$(realpath "$1"); mkdir -p "$2"; Z=$(realpath "$2"); T=$(mktemp -d)
+Q=$(realpath "$1"); mkdir -p "$2"; Z=$(realpath "$2"); T=$(mktemp -d)
+cd "$(dirname "$0")"
 osmium getid -r -t "$Q" r51477 -o "$T/de.osm.pbf"
 osmium export "$T/de.osm.pbf" --geometry-types=polygon -f geojson -o "$T/de.geojson"
 osmium tags-filter "$Q" n/highway=speed_camera w/maxspeed -o "$T/a.osm.pbf"
