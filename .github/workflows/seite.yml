@@ -54,6 +54,7 @@ jobs:
           curl -fsSL --retry 3 -o welt.geojson "$WELT"
           mkdir seite && cp index.html icon.png manifest.webmanifest schrift.woff2 schrift-lizenz.txt *.mp3 seite/
           python3 daten/kacheln.py zusammen welt.geojson teil seite/d
+          python3 werkzeug/blitzerliste.py teil seite/d/blitzer.json
           du -sh seite
       - uses: actions/upload-pages-artifact@v3
         with: { path: seite }
