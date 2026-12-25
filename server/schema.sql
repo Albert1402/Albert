@@ -2,8 +2,8 @@
 create table if not exists public.meldungen (
   id uuid primary key default gen_random_uuid(),
   typ text not null check (typ in ('fest','mobil','ampel','strecke','unfall','stau','panne','glatt','wild','bau')),
-  lat double precision not null check (lat between 45 and 56),
-  lng double precision not null check (lng between 5 and 18),
+  lat double precision not null check (lat between 34 and 72),
+  lng double precision not null check (lng between -32 and 45),
   tempo int check (tempo between 5 and 130),
   ok int not null default 1, weg int not null default 0,
   geraet uuid not null, erstellt timestamptz not null default now(), zuletzt timestamptz not null default now()
@@ -39,6 +39,8 @@ returns uuid language plpgsql security definer set search_path = '' as $$
 declare neu uuid;
 begin
   if exists (select 1 from public.gesperrt g where g.geraet = p_geraet) then raise exception 'gesperrt'; end if;
+  -- Abgelaufene Meldungen samt Gerätekennung löschen
+  delete from public.meldungen m where m.zuletzt < now() - public.haltbar(m.typ);
   if (select count(*) from public.meldungen m where m.geraet = p_geraet and m.erstellt > now() - interval '1 hour') >= 20 then raise exception 'zu viele Meldungen'; end if;
   insert into public.meldungen (typ, lat, lng, tempo, geraet) values (p_typ, p_lat, p_lng, p_tempo, p_geraet) returning meldungen.id into neu;
   insert into public.stimmen (meldung, geraet) values (neu, p_geraet);
