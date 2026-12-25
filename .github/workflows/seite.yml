@@ -1,0 +1,38 @@
+# Baut die Straßendaten aus OpenStreetMap und stellt Vorblick online. Läuft bei Änderungen und einmal im Monat.
+name: Vorblick online stellen
+on:
+  push: { branches: [main] }
+  schedule: [{ cron: "17 3 4 * *" }]
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: seite, cancel-in-progress: false }
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - id: monat
+        run: echo "m=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - id: lager
+        uses: actions/cache@v4
+        with: { path: strassen, key: "strassen-${{ steps.monat.outputs.m }}-${{ hashFiles('daten/**') }}" }
+      - name: Straßendaten bauen
+        if: steps.lager.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq osmium-tool python3-shapely
+          curl -fsSL --retry 3 -o de.osm.pbf https://download.geofabrik.de/europe/germany-latest.osm.pbf
+          ls -lh de.osm.pbf && df -h .
+          daten/bauen.sh de.osm.pbf strassen
+          rm de.osm.pbf
+      - run: |
+          mkdir seite && cp index.html icon.png manifest.webmanifest *.mp3 seite/ && mv strassen seite/d && du -sh seite && cp -r seite/d strassen
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: seite }
+  online:
+    needs: bauen
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.seite.outputs.page_url }}" }
+    steps:
+      - id: seite
+        uses: actions/deploy-pages@v4
