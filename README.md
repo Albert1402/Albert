@@ -11,3 +11,5 @@ Daten: © OpenStreetMap-Mitwirkende, OpenFreeMap, Bayerische Vermessungsverwaltu
 - Ersatz, wenn Photon ausfällt: Nominatim. Es gilt https://operations.osmfoundation.org/policies/nominatim/ : höchstens eine Anfrage pro Sekunde für alle Nutzer zusammen, keine Suche beim Tippen, Ergebnisse zwischenspeichern, Quellenangabe. Die App fragt dort nur an, wenn jemand auf «Suchen» tippt.
 
 Für viele Nutzer oder eine kostenpflichtige App braucht es eigene oder bezahlte Server.
+
+Ortsliste orte.json: GeoNames (https://www.geonames.org), CC BY 4.0, über das Paket all-the-cities.
